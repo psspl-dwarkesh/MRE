@@ -1,0 +1,21 @@
+# Local environment and tool config
+.env
+.env.*
+!.env.example
+.vercel/
+.claude/
+.codex/
+CLAUDE.md
+AGENTS.md
+
+# Private research and handoff material (not needed by the build)
+*Research and Demo Plan.md
+*Research*.md
+docs/
+
+# Execution logs and test output
+playwright-report/
+test-results/
+blob-report/
+*.log
+qa/

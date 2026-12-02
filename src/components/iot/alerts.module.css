@@ -1,0 +1,237 @@
+.counts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s4);
+}
+.countBtn {
+  appearance: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  width: 100%;
+}
+.countBtn:hover {
+  box-shadow: var(--shadow-2);
+  border-color: var(--border-strong);
+}
+.countBtn[aria-pressed="true"] {
+  border-color: var(--action);
+  box-shadow: 0 0 0 3px rgba(0, 95, 89, 0.12);
+}
+@media (max-width: 900px) {
+  .counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.bulk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  background: var(--night);
+  color: #e4eef0;
+  border-bottom: 1px solid var(--border);
+  animation: fadeIn var(--dur-2) var(--ease);
+}
+.bulk select {
+  height: 28px;
+  font-size: 13px;
+}
+
+/* Status tabs: on phones all five stay visible on two rows instead of
+   scrolling out of the panel. */
+@media (max-width: 720px) {
+  .statusTabs :global(.tabs) {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding: 0 4px;
+  }
+  .statusTabs :global(.tab) {
+    padding: 8px 10px;
+    min-height: 36px;
+  }
+}
+
+/* Toolbar on phones: full-width search, the two selects share a row. */
+@media (max-width: 720px) {
+  .toolbar > :global(.search) {
+    flex: 1 1 100%;
+  }
+  .toolbar > :global(.search) input {
+    width: 100%;
+  }
+  .toolbar > select {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+}
+
+/* Inbox footer: count and sample-data label; the label drops below on phones. */
+.foot {
+  padding: 10px 14px;
+  row-gap: 8px;
+}
+.foot > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 8px 12px;
+  font-size: 13.5px;
+}
+.facts dt {
+  color: var(--muted);
+  font-weight: 500;
+}
+.facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.factNote {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+@media (max-width: 520px) {
+  .facts {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 4px;
+  display: flex;
+  flex-direction: column;
+}
+.timeline li {
+  position: relative;
+  padding: 0 0 14px 22px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.timeline li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 14px;
+  bottom: -2px;
+  width: 1.5px;
+  background: var(--border);
+}
+.timeline li:last-child::before {
+  display: none;
+}
+.timeline li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+}
+.timeline li[data-kind="opened"]::after {
+  border-color: var(--critical);
+}
+.timeline li[data-kind="acknowledged"]::after {
+  border-color: var(--action);
+}
+.timeline li[data-kind="resolved"]::after {
+  border-color: var(--ok);
+  background: var(--ok);
+}
+.timeline .when {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.check {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--action);
+  cursor: pointer;
+}
+/* A 32 px hit area around the 16 px row checkbox without changing row height. */
+.checkHit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: -8px;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+/* Last seen, with when the alert first opened underneath. */
+.seen {
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--muted);
+}
+.seen > span {
+  display: block;
+}
+.seen > span + span {
+  font-size: 12px;
+}
+
+/* Alert message: a plain-text button that opens the detail. */
+.msg {
+  appearance: none;
+  display: block;
+  max-width: 280px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msg:hover {
+  color: var(--action);
+}
+.msg:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Phones and touch screens: at least 32 px for every control on this screen. */
+@media (max-width: 720px), (pointer: coarse) {
+  .page :global(.seg) button,
+  .page :global(.seg.seg-sm) button,
+  .page :global(.btn-sm),
+  .bulk select {
+    height: 32px;
+  }
+  .page :global(.btn-sm) {
+    min-width: 32px;
+  }
+  .msg {
+    max-width: 240px;
+    padding-block: 6px;
+    margin-block: -6px;
+  }
+}

@@ -1,0 +1,116 @@
+.firing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.firing i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c3ced3;
+}
+.firing[data-on="true"] {
+  color: var(--critical);
+}
+.firing[data-on="true"] i {
+  background: var(--critical);
+  animation: pulseDot 1.4s var(--ease) infinite;
+}
+
+.preview {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--tint);
+  border: 1px solid #d3e4e0;
+  font-size: 13px;
+  line-height: 18px;
+}
+.preview[data-on="true"] {
+  background: var(--critical-soft);
+  border-color: #f1c6c1;
+}
+
+.opHelp {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.scope {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.disabled td {
+  opacity: 0.55;
+}
+.disabled td:first-child {
+  opacity: 1;
+}
+
+.actions {
+  display: inline-flex;
+  gap: 2px;
+}
+
+/* Validation message in the rule editor footer, left of the buttons. */
+.footError {
+  flex: 1 1 200px;
+  min-width: 0;
+  margin-right: auto;
+  align-self: center;
+}
+
+/* Execution history rule filter: the select shrinks with the panel instead of
+   sizing the page to its longest rule name. */
+.logFilter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.logFilter > span {
+  flex: none;
+}
+.logFilter select {
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 1 auto;
+}
+@media (max-width: 720px) {
+  .logFilter {
+    flex: 1 1 100%;
+  }
+  .logFilter select {
+    flex: 1 1 auto;
+  }
+}
+
+/* Phones and touch screens: at least 32 px for every control on this screen. */
+@media (max-width: 720px), (pointer: coarse) {
+  .page :global(.seg) button,
+  .page :global(.seg.seg-sm) button,
+  .page :global(.btn-sm) {
+    height: 32px;
+  }
+  .page :global(.btn-sm) {
+    min-width: 32px;
+  }
+  /* The switch keeps its look; an invisible margin takes the tap. */
+  .page :global(.toggle) button::before {
+    content: "";
+    position: absolute;
+    inset: -6px -2px;
+  }
+}

@@ -1,0 +1,244 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--s4);
+  align-items: start;
+}
+@media (max-width: 1180px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.thread { display: flex; flex-direction: column; gap: var(--s4); }
+/* One question and its answer. Scrolled to on arrival; the root scroll-padding
+   (globals.css) keeps it below the sticky header. */
+.turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.composer {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-2);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.inputRow { display: flex; gap: 8px; }
+.inputRow input { flex: 1 1 auto; min-width: 0; height: 40px; font-size: 15px; }
+.inputRow button { height: 40px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  appearance: none;
+  font: inherit;
+  font-size: 12.5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+.chip:hover { border-color: var(--action); background: var(--action-soft); color: var(--action); }
+
+/* The composer's suggestions: one sideways-scrolling row at every width, so the
+   sticky composer stays two lines tall and the thread stays readable. The row
+   fades on each side that has more chips. */
+.chipBar { position: relative; min-width: 0; }
+.chipRow {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  /* Keyboard focus scrolls a chip clear of the fade and the buttons. */
+  scroll-padding-inline: 40px;
+}
+.chipRow::-webkit-scrollbar { display: none; }
+.chipRow .chip { flex: none; white-space: nowrap; }
+.chipBar[data-after] .chipRow { mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); }
+.chipBar[data-before] .chipRow { mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent); }
+.chipBar[data-before][data-after] .chipRow {
+  mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+}
+/* Previous / next buttons for a mouse; touch scrolls the row directly. */
+.chipNav { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .chipNav {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    width: 28px;
+    height: 28px;
+    margin-top: -14px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-1);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--dur-1) var(--ease), visibility var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+  }
+  .chipNav[data-dir="before"] { left: 0; }
+  .chipNav[data-dir="after"] { right: 0; }
+  .chipBar[data-before] .chipNav[data-dir="before"],
+  .chipBar[data-after] .chipNav[data-dir="after"] { opacity: 1; visibility: visible; }
+  .chipNav:hover { border-color: var(--action); color: var(--action); }
+}
+
+@media (max-width: 720px), (max-height: 760px) {
+  .composer { padding: 10px; gap: 8px; }
+}
+@media (max-width: 720px) {
+  /* Touch targets: at least 32px tall on phones. */
+  .chip { min-height: 32px; }
+  .chipNav { width: 32px; height: 32px; margin-top: -16px; }
+  .links a { min-height: 32px; }
+}
+
+.question {
+  align-self: flex-end;
+  max-width: 78%;
+  padding: 10px 14px;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--ink-grad);
+  color: #fff;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.answer { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+.answerHead { display: flex; align-items: flex-start; gap: 12px; }
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--accent-grad);
+  box-shadow: 0 4px 12px -4px rgba(10, 107, 99, 0.5);
+}
+.title { font-size: 17px; line-height: 23px; font-weight: 640; letter-spacing: -0.01em; }
+.summary { display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 21px; max-width: 76ch; }
+
+.highlights { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.hl {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hl span { font-size: 12px; color: var(--muted); }
+/* Values render as written: units such as kWh keep their case. */
+.hl b { font-size: 18px; font-weight: 640; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.hl[data-tone="critical"] { border-color: #f1c6c1; background: var(--critical-soft); }
+.hl[data-tone="critical"] b { color: var(--critical); }
+.hl[data-tone="warning"] { border-color: #f0d9b5; background: var(--warning-soft); }
+.hl[data-tone="warning"] b { color: var(--warning); }
+.hl[data-tone="ok"] b { color: var(--ok); }
+
+.tableBox { border: 1px solid var(--border); border-radius: 10px; overflow: auto; max-height: 360px; }
+.tableBox:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+/* Device and alert ids stay on one line ("GBX-002", not "GBX-" / "002"). */
+.tableBox :global(td.mono) { white-space: nowrap; }
+/* A row's link fills most of the row height: a 32px target on touch screens. */
+.tableBox :global(td.mono > a) { display: inline-flex; align-items: center; min-height: 32px; }
+.tableBox :global(.table) th { position: sticky; top: 0; background: var(--surface); z-index: 1; }
+
+.links { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; font-weight: 500; }
+.links a { display: inline-flex; align-items: center; gap: 4px; }
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.thinking { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; }
+.dots { display: inline-flex; gap: 4px; }
+.dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--action);
+  animation: bob 1s ease-in-out infinite;
+}
+.dots i:nth-child(2) { animation-delay: 0.15s; }
+.dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes bob {
+  0%, 100% { transform: translateY(0); opacity: 0.4; }
+  50% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* The sticky reports column never grows past the space under the header; when
+   the window is short it scrolls on its own, so Export telemetry stays reachable. */
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  position: sticky;
+  top: calc(var(--header-h) + 16px);
+  max-height: calc(100vh - var(--header-h) - 32px);
+  max-height: calc(100dvh - var(--header-h) - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  /* Room for the panels' shadows inside the scroll box. */
+  padding: 2px;
+  margin: -2px;
+}
+@media (max-width: 1180px) {
+  .side { position: static; max-height: none; overflow: visible; padding: 0; margin: 0; }
+}
+.reportBtn {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  transition: border-color var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+}
+.reportBtn:hover { border-color: var(--action); box-shadow: var(--shadow-1); }
+.reportBtn small { display: block; color: var(--muted); font-size: 12px; }
+.reportIc {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--action-soft);
+  color: var(--action);
+}

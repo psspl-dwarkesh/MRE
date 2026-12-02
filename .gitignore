@@ -1,0 +1,25 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.*
+!.env.example
+.vercel/
+playwright-report/
+test-results/
+blob-report/
+npm-debug.log*
+
+# Local agent config and private client research — never commit (the GitHub repo is public)
+.claude/
+.codex/
+CLAUDE.md
+*Research and Demo Plan.md
+*Research*.md
+qa/
+
+# Internal build specs and research-bearing design docs — keep out of the public repo
+# (still present locally; mirrors .vercelignore). Remove this line to publish them.
+docs/

@@ -1,0 +1,239 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--s4);
+}
+@media (max-width: 1280px) {
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.ingestGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--s4);
+}
+@media (max-width: 1100px) {
+  .ingestGrid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Pipeline: horizontal SVG on wide panels, vertical list on narrow ones so the
+   labels never scale below ~9 px. */
+.pipelineWrap { container-type: inline-size; }
+.pipeline { width: 100%; max-width: 680px; height: auto; display: block; margin-inline: auto; }
+.pipelineList { display: none; list-style: none; margin: 0; padding: 0; }
+@container (max-width: 479px) {
+  .pipeline { display: none; }
+  .pipelineList { display: flex; flex-direction: column; gap: 14px; }
+}
+.pipeStep {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+}
+/* animated connector between steps */
+.pipeStep:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: calc(50% + 19px);
+  bottom: -13px;
+  width: 2px;
+  border-radius: 1px;
+  background: repeating-linear-gradient(to bottom, #0a6b63 0 3px, transparent 3px 7px), #d3e1e4;
+  animation: flowDown 0.9s linear infinite;
+}
+@keyframes flowDown {
+  to { background-position: 0 7px, 0 0; }
+}
+.pipeIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid #c7ded9;
+  background: linear-gradient(#ffffff, #eef6f4);
+  color: #005f59;
+}
+.pipeIconAlert {
+  color: var(--critical);
+  border-color: #f1c6c1;
+  background: var(--critical-soft);
+}
+.pipeLabel { font-size: 13px; font-weight: 600; color: var(--ink); min-width: 0; }
+.pipeMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: right;
+}
+.pipeReject {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 18px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid #f0d9b5;
+  background: #fbefdc;
+  color: #9a5b00;
+  white-space: nowrap;
+}
+.flowLine {
+  stroke-dasharray: 1.5 11;
+  stroke-linecap: round;
+  animation: flow 0.9s linear infinite;
+}
+.flowFail {
+  stroke-dasharray: 1.5 9;
+  stroke-linecap: round;
+  animation: flow 1.4s linear infinite;
+}
+@keyframes flow {
+  to { stroke-dashoffset: -25; }
+}
+.nodeHalo { animation: halo 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes halo {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.6; }
+}
+
+.progress {
+  height: 6px;
+  border-radius: 6px;
+  background: var(--canvas);
+  overflow: hidden;
+  min-width: 90px;
+}
+.progress > i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--accent-grad);
+  transition: width 0.4s var(--ease);
+}
+
+.checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+}
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  line-height: 17px;
+}
+.check:has(input:checked) {
+  border-color: var(--action);
+  background: var(--action-soft);
+}
+.check input { margin-top: 2px; accent-color: var(--action); }
+.check small { display: block; color: var(--muted); font-size: 11.5px; }
+@media (max-width: 480px) {
+  .checks { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* SOW targets. The panel sits at half width from 721 px up, so the row layout
+   follows the panel's own width rather than the viewport:
+   wide   → label/value · badge · measured on one line
+   medium → label/value and badge on one line, measured underneath
+   narrow → everything stacked */
+.targets { display: flex; flex-direction: column; container-type: inline-size; }
+.target {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.target:last-child { border-bottom: 0; }
+.targetValue {
+  font-size: 18px;
+  font-weight: 640;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.measured { font-size: 12.5px; color: var(--muted); text-align: left; min-width: 0; overflow-wrap: break-word; }
+.measured b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.awaiting {
+  justify-self: start;
+  max-width: 100%;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px dashed var(--border-strong);
+  color: var(--muted);
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+@container (min-width: 540px) {
+  .target { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; }
+  .awaiting { justify-self: end; }
+  .measured { grid-column: 1 / -1; }
+}
+@container (min-width: 700px) {
+  .target { grid-template-columns: minmax(0, 1.3fr) auto minmax(0, 1fr); gap: 12px; }
+  .measured { grid-column: auto; text-align: right; }
+}
+@container (max-width: 299px) {
+  .awaiting { white-space: normal; }
+}
+
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.stressForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.countInput { width: 140px; }
+.countInput[aria-invalid="true"] { border-color: var(--critical); }
+.countInput[aria-invalid="true"]:focus { outline-color: var(--critical); }
+
+/* Data tables keep ids, durations and rates on one line and scroll inside
+   .table-wrap on narrow screens instead of breaking "ST-4" or "8.80 ms". */
+.runTable th,
+.runTable td { white-space: nowrap; }
+.untimed { font-size: 12px; font-weight: 500; color: var(--muted); }
+
+/* Device links in the run tables: at least 32 px tall so they are comfortable
+   touch targets on phones, and they still fit inside a 40 px compact row. In
+   the running table the link also carries the type name underneath. Only the
+   id is underlined on hover. */
+.deviceLink {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 32px;
+  vertical-align: middle;
+}
+.deviceLink:hover { text-decoration: none; }
+.deviceLink:hover .deviceId { text-decoration: underline; }
+.tableNote { padding: 10px 16px; border-top: 1px solid var(--border); }
+
+/* Touch targets of at least 36 px on phones. */
+@media (max-width: 720px) {
+  .presets > button,
+  button.tapBtn { height: 36px; }
+  .tapSeg :global(.seg) button { height: 32px; }
+}
