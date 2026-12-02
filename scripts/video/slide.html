@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1280, height=720" />
+<title>slide</title>
+<style>
+  :root{
+    --bg0:#0b1220; --bg1:#0f1b2e; --ink:#eef4ff; --muted:#9db3cc;
+    --accent:#2dd4bf; --accent2:#38bdf8; --line:rgba(255,255,255,.08);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1280px;height:720px;overflow:hidden;background:var(--bg0);color:var(--ink);
+    font-family:"Segoe UI",Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+  .stage{position:relative;width:1280px;height:720px;
+    background:
+      radial-gradient(900px 500px at 78% -10%, rgba(56,189,248,.18), transparent 60%),
+      radial-gradient(800px 600px at 10% 110%, rgba(45,212,191,.16), transparent 60%),
+      linear-gradient(160deg,var(--bg1),var(--bg0));
+    display:flex;flex-direction:column;justify-content:center;padding:0 110px}
+  .grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:48px 48px;mask-image:radial-gradient(1000px 600px at 50% 45%,#000 30%,transparent 80%);opacity:.5}
+  .orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.0;animation:rise 1.2s ease forwards}
+  .o1{width:14px;height:14px;background:var(--accent);right:200px;top:160px;animation-delay:.5s}
+  .o2{width:9px;height:9px;background:var(--accent2);right:320px;top:420px;animation-delay:.7s}
+  .o3{width:7px;height:7px;background:#a78bfa;left:180px;top:220px;animation-delay:.9s}
+  .kicker{font-size:19px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);
+    font-weight:600;opacity:0;animation:fadeUp .7s ease .15s forwards}
+  .rule{height:2px;width:0;background:linear-gradient(90deg,var(--accent),transparent);margin:22px 0 26px;
+    animation:grow .9s cubic-bezier(.2,.8,.2,1) .35s forwards}
+  h1{font-size:76px;line-height:1.02;font-weight:800;letter-spacing:-.02em;opacity:0;
+    animation:fadeUp .8s cubic-bezier(.2,.8,.2,1) .45s forwards}
+  h1 .em{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{margin-top:22px;font-size:30px;color:var(--muted);font-weight:400;max-width:860px;opacity:0;
+    animation:fadeUp .8s ease .65s forwards}
+  .note{position:absolute;left:110px;bottom:70px;display:inline-flex;align-items:center;gap:10px;
+    font-size:16px;color:var(--muted);opacity:0;animation:fadeUp .8s ease .9s forwards}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+  .brand{position:absolute;right:110px;bottom:66px;display:flex;align-items:center;gap:12px;opacity:0;
+    animation:fadeUp .8s ease .9s forwards}
+  .brand .mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:grid;place-items:center;color:#03201c;font-weight:900;font-size:15px}
+  .brand .txt{font-weight:700;font-size:18px;letter-spacing:.01em}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes grow{to{width:120px}}
+  @keyframes rise{0%{opacity:0;transform:translateY(16px)}100%{opacity:.9;transform:none}}
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="grid"></div>
+    <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+    <div class="kicker" id="kicker"></div>
+    <div class="rule"></div>
+    <h1 id="title"></h1>
+    <div class="sub" id="sub"></div>
+    <div class="note" id="note"><span class="dot"></span><span id="noteTxt"></span></div>
+    <div class="brand"><div class="mark">AP</div><div class="txt">Asset Performance</div></div>
+  </div>
+<script>
+  const p = new URLSearchParams(location.search);
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v || ""; };
+  set("kicker", p.get("kicker"));
+  // allow a highlighted word wrapped in * * in the title
+  const title = p.get("title") || "";
+  document.getElementById("title").innerHTML = title.replace(/\*(.+?)\*/g, '<span class="em">$1</span>');
+  set("sub", p.get("subtitle"));
+  const note = p.get("note");
+  if (note) { set("noteTxt", note); } else { document.getElementById("note").style.display = "none"; }
+</script>
+</body>
+</html>

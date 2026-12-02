@@ -1,5 +1,6 @@
 node_modules/
 .next/
+.next-video/
 out/
 *.tsbuildinfo
 next-env.d.ts
@@ -11,6 +12,7 @@ playwright-report/
 test-results/
 blob-report/
 npm-debug.log*
+.videobuild/
 
 # Local agent config and private client research — never commit (the GitHub repo is public)
 .claude/

@@ -1,0 +1,169 @@
+/* Floating "Overview" walkthrough video, docked bottom-right on portal pages.
+   Uses the design tokens from globals.css / platform.css. */
+
+.dock {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  /* Above page content and the sticky header (20); below the mobile nav sheet (40),
+     the modal backdrop (60) and the alert toasts (70, which stack above the dock
+     through --overview-offset). */
+  z-index: 30;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.card {
+  width: min(360px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-3);
+  transform-origin: bottom right;
+  animation: rise var(--dur-2) var(--ease-out) both;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 0.625rem 0.5rem 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.headIcon {
+  display: grid;
+  place-items: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 9px;
+  background: var(--action-soft);
+  color: var(--action);
+  flex: none;
+}
+
+.headText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+  color: var(--ink);
+}
+.subtitle {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--muted);
+}
+
+.headActions {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  flex: none;
+}
+/* 32px hit box for the header controls. */
+.iconBtn {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.iconBtn:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+/* The shared chevron points right; rotate it to a chevron-down for "minimize". */
+.chevronDown {
+  transform: rotate(90deg);
+}
+
+.body {
+  padding: 0.625rem;
+}
+.video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r2);
+  background: #000;
+}
+.caption {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--muted);
+}
+
+/* Collapsed launcher pill */
+.launcher {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  height: 2.5rem;
+  padding: 0 0.875rem 0 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--accent-grad);
+  color: var(--action-ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 18px -6px rgba(10, 54, 50, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: background var(--dur-1) var(--ease), transform var(--dur-1) var(--ease),
+    box-shadow var(--dur-1) var(--ease);
+  animation: rise var(--dur-2) var(--ease-out) both;
+}
+.launcher:hover {
+  background: var(--accent-grad-hover);
+  box-shadow: 0 10px 24px -6px rgba(10, 54, 50, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.launcher:active {
+  transform: translateY(0.5px) scale(0.99);
+}
+
+.iconBtn:focus-visible,
+.launcher:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+/* Local keyframes: a CSS module would rename a reference to the global one. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .launcher {
+    animation: none;
+  }
+}
+
+@media print {
+  .dock {
+    display: none;
+  }
+}

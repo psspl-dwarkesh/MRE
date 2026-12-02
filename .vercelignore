@@ -13,6 +13,10 @@ AGENTS.md
 *Research*.md
 docs/
 
+# Video build cache (intermediate audio/clips/segments; final mp4 lives in public/)
+.videobuild/
+scripts/video/
+
 # Execution logs and test output
 playwright-report/
 test-results/

@@ -436,7 +436,9 @@ a.stat { color: inherit; }
 .toasts {
   position: fixed;
   right: 1.25rem;
-  bottom: 1.25rem;
+  /* Stack above the docked overview video (it publishes its height as --overview-offset). */
+  bottom: calc(1.25rem + var(--overview-offset, 0px));
+  transition: bottom var(--dur-2) var(--ease-out);
   z-index: 70;
   display: flex;
   flex-direction: column;
