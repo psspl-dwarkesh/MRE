@@ -118,16 +118,7 @@ export function AssetPerformance() {
         <div className="panel kpi panel-hover">
           <div className="kpi-label">Feeds needing attention</div>
           <div className="metric num">{feeds.feeds}</div>
-          <div className="t-meta">
-            {feeds.feeds === 0 ? (
-              feedNote
-            ) : (
-              // Padding with a matching negative margin gives a 32px tap target without moving the text.
-              <Link href="/sources" style={{ display: "inline-block", padding: "9px 0", margin: "-9px 0" }}>
-                {feedNote}
-              </Link>
-            )}
-          </div>
+          <div className="t-meta">{feedNote}</div>
         </div>
       </div>
 

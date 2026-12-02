@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 // Core rehearsal path. Run against a production build (npm run start).
-test("welcome → platform → GEN-07 concept → explain", async ({ page }) => {
+test("welcome → platform → GEN-07 case → explain", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
@@ -12,7 +12,7 @@ test("welcome → platform → GEN-07 concept → explain", async ({ page }) => 
   await page.goto("/assets");
   await expect(page.getByRole("heading", { name: "Asset Performance" })).toBeVisible();
 
-  await page.goto("/concept/integration");
+  await page.goto("/investigations/INV-2007");
   await expect(page.getByText(/0\.4 MWh/).first()).toBeVisible();
 
   await page.getByRole("button", { name: /Explain finding/i }).click();
@@ -20,7 +20,7 @@ test("welcome → platform → GEN-07 concept → explain", async ({ page }) => 
 });
 
 test("tariff change updates exposure to €40", async ({ page }) => {
-  await page.goto("/concept/integration");
+  await page.goto("/investigations/INV-2007");
   const tariff = page.getByLabel(/Tariff in euro per MWh/i);
   await tariff.fill("100");
   await expect(page.getByText("€40", { exact: false }).first()).toBeVisible();

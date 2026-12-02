@@ -30,7 +30,7 @@ npm run e2e          # Playwright: smoke + the seven platform screens (needs a r
 | `/alerts` | 05 Alert management: filters, ack/resolve, `?focus=` / `?severity=`. |
 | `/processing` | 06 Processing: ingestion rate, latency, failed records, fleet simulation, stress test, SOW targets. |
 | `/ai` | 07 Deterministic analytics assistant + CSV reports. `?q=` asks on load. |
-| `/assets`, `/investigations/[id]`, `/concept/integration`, `/sources` | Investigation workflow (GEN-07 €30 case). |
+| `/assets`, `/investigations/[id]` | Investigation workflow (GEN-07 €30 case). |
 
 ## Architecture
 

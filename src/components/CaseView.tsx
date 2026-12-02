@@ -334,9 +334,6 @@ export function CaseView({ invId, variant = "full" }: { invId: string; variant?:
                       <span className="t-meta">{src?.name}</span>
                       <span className="t-meta">{fmtDateTime(ev.observedAt)}</span>
                       {ev.sourceRecordId && <span className="t-meta kbd">{ev.sourceRecordId}</span>}
-                      <Link href={`/sources?source=${ev.sourceId}`} className="t-meta row" style={{ gap: 4, minHeight: 32 }}>
-                        Open source <Icon name="external" size={12} />
-                      </Link>
                     </div>
                   </div>
                 );
@@ -347,8 +344,7 @@ export function CaseView({ invId, variant = "full" }: { invId: string; variant?:
                   <span className="badge badge-attention"><Icon name="warn" size={12} /> Needs mapping</span>
                   {detached.map((ev) => (
                     <p key={ev.id} className="t-meta" style={{ marginTop: 6 }}>
-                      {ev.label} left this case. Its source record is no longer mapped to {asset?.name}.{" "}
-                      <Link href={`/sources?source=${ev.sourceId}`}>Review mapping</Link>
+                      {ev.label} left this case. Its source record is no longer mapped to {asset?.name}.
                     </p>
                   ))}
                 </div>

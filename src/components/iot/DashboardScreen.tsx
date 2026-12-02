@@ -370,7 +370,7 @@ export function DashboardScreen() {
             </div>
           </div>
           <p className="t-meta" style={{ marginTop: 10 }}>
-            Measured live since the page opened. <Link href="/processing" style={{ ...TAP, color: "#7fe0cb" }}>Processing & stress test →</Link>
+            Measured live since the page opened. <Link href="/processing" style={{ ...TAP, color: "#7fe0cb" }}>Processing & performance →</Link>
           </p>
         </section>
       </div>

@@ -1,42 +1,23 @@
 "use client";
 
-// SOW screen 06 — Data processing & performance. Every figure here is measured
-// in the viewer's browser; SOW targets are shown as targets only.
+// Screen 06: data processing and performance. Every figure here is measured live.
 
 import Link from "next/link";
-import { useId, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useIotReady } from "@/lib/iot/IotProvider";
 import { percentile } from "@/lib/iot/ingest";
-import { SCENARIOS, INTERVALS, DURATIONS, DEFAULT_DURATION } from "@/lib/iot/sim";
-import { MIN_TIMED_MS, STRESS_PRESETS } from "@/lib/iot/stress";
-import { alertCounts, childrenOf, devicesUnder, fmtClock } from "@/lib/iot/select";
-import type { Scenario, Simulation, StressResult } from "@/lib/iot/types";
+import { SCENARIOS } from "@/lib/iot/sim";
+import { alertCounts, fmtClock } from "@/lib/iot/select";
+import type { Scenario, Simulation } from "@/lib/iot/types";
 import { PageHeader } from "@/components/PageHeader";
 import { Icon } from "@/components/ui";
-import { EmptyState, Honest, LiveTag, Segmented, Stat } from "./kit";
+import { EmptyState, Honest, LiveTag, Stat } from "./kit";
 import { BarList, RateBars, Sparkline } from "./charts";
 import css from "./processing.module.css";
 
 const n0 = (v: number) => Math.round(v).toLocaleString("en-GB");
 // Browser timers are coarse (~0.1 ms), so sub-resolution values read as "< 0.1".
 const ms = (v: number) => (v < 0.1 ? "< 0.1" : v < 10 ? v.toFixed(2) : v.toFixed(1));
-/** Stress-run duration in ms: short runs keep their decimals instead of rounding to "0". */
-const fmtDuration = (v: number) => (v < 0.1 ? "< 0.1" : v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : n0(v));
-/** Approximate rate: one decimal below 10 so small fleets do not round to 0 or 1. */
-const fmtRate = (v: number) => (v < 10 ? v.toFixed(1) : n0(v));
-
-/* Stress-test limits. A run shorter than MIN_TIMED_MS (from stress.ts) is below
-   what a browser timer can resolve reliably, so it gets no throughput figure.
-   Only runs of SUSTAINED_MIN_READINGS or more count towards the SOW "sustained
-   ingestion" comparison. The largest preset is the suggested next step when no
-   run qualifies: it is big enough to take well over MIN_TIMED_MS anywhere. */
-const SUSTAINED_MIN_READINGS = 10_000;
-const LARGEST_PRESET = STRESS_PRESETS.reduce((a, b) => (b.opts.devices * b.opts.readingsPerDevice > a.opts.devices * a.opts.readingsPerDevice ? b : a));
-const MAX_STRESS_DEVICES = 50_000;
-const MAX_READINGS_PER_DEVICE = 200;
-
-/** Throughput of a stress run, or null when the run was too short to time. */
-const timedRate = (r: StressResult): number | null => (r.readingsPerSec != null && r.durationMs >= MIN_TIMED_MS ? r.readingsPerSec : null);
 
 const mmss = (msLeft: number) => {
   const s = Math.max(0, Math.round(msLeft / 1000));
@@ -67,7 +48,7 @@ export function ProcessingScreen() {
         eyebrow="06 · Data processing"
         icon="processing"
         title="Processing & performance"
-        subtitle="Ingestion, validation and rule evaluation running live. Start concurrent simulations or a bulk stress test and watch the pipeline respond."
+        subtitle="Ingestion, validation and rule evaluation running live. Start a simulation from any device and watch the pipeline respond."
         right={<Honest>Measured live · single thread</Honest>}
       />
 
@@ -166,11 +147,6 @@ export function ProcessingScreen() {
       </div>
 
       <SimulationsPanel />
-
-      <div className="grid-2" style={{ alignItems: "start" }}>
-        <StressPanel />
-        <TargetsPanel p95={hasLat ? p95 : null} />
-      </div>
     </div>
   );
 }
@@ -255,39 +231,11 @@ function SimulationsPanel() {
   const { s, engine } = useIotReady();
   const running = s.sims.filter((x) => x.status === "running");
   const recent = s.sims.filter((x) => x.status !== "running").slice(0, 10);
-  const roots = childrenOf(s.entities, null);
-
-  const [set, setSet] = useState("online");
-  const [mix, setMix] = useState<Scenario[]>(["normal", "temp_ramp", "vibration"]);
-  const [interval, setIvl] = useState<1 | 3 | 5>(3);
-  const [duration, setDuration] = useState<number>(DEFAULT_DURATION);
-  const [started, setStarted] = useState<number | null>(null);
-
-  const ids = useMemo(() => {
-    if (set === "online") return s.devices.filter((d) => d.connectivity === "online").map((d) => d.id);
-    if (set.startsWith("type:")) return s.devices.filter((d) => d.typeId === set.slice(5)).map((d) => d.id);
-    if (set.startsWith("root:")) return devicesUnder(s, set.slice(5)).map((d) => d.id);
-    return [];
-  }, [s, set]);
-
-  // Every tick a simulation emits one reading per attribute of its device type,
-  // so the expected rate is the selected devices' attribute count per interval.
-  const perTick = useMemo(() => {
-    const attrsByType = new Map(s.types.map((t) => [t.id, t.attributes.length]));
-    const typeByDevice = new Map(s.devices.map((d) => [d.id, d.typeId]));
-    return ids.reduce((n, id) => n + (attrsByType.get(typeByDevice.get(id) ?? "") ?? 0), 0);
-  }, [ids, s.devices, s.types]);
-
-  const toggle = (id: Scenario) => setMix((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));
-  const launch = () => {
-    if (!ids.length || !mix.length) return;
-    setStarted(engine.startFleetSim(ids, mix, interval, duration));
-  };
 
   const typeName = (deviceId: string) => s.types.find((t) => t.id === s.devices.find((d) => d.id === deviceId)?.typeId)?.name ?? "";
 
   return (
-    <div className="grid-main-side" id="simulations">
+    <div id="simulations">
       <section className="panel" aria-labelledby="sims-h">
         <div className="panel-head">
           <div className="col" style={{ gap: 2 }}>
@@ -325,7 +273,7 @@ function SimulationsPanel() {
             </table>
           </div>
         ) : (
-          <EmptyState icon="play" title="No simulations running" body="Launch a fleet simulation on the right, or start one from any device dashboard." />
+          <EmptyState icon="play" title="No simulations running" body="Start a simulation from any device page and its readings flow through this pipeline." />
         )}
         {recent.length > 0 && (
           <>
@@ -371,101 +319,6 @@ function SimulationsPanel() {
           </>
         )}
       </section>
-
-      <section className="panel" aria-labelledby="fleet-h">
-        <div className="panel-head">
-          <div className="col" style={{ gap: 2 }}>
-            <h2 id="fleet-h" className="t-panel">
-              Fleet simulation
-            </h2>
-            <span className="t-meta">One simulation per device, scenarios assigned in rotation</span>
-          </div>
-        </div>
-        <div className="panel-pad stack-4">
-          <label className="field" style={{ display: "flex" }}>
-            <span className="t-meta" style={{ fontWeight: 500 }}>
-              Devices
-            </span>
-            <select value={set} onChange={(e) => setSet(e.target.value)}>
-              <option value="online">All online devices</option>
-              <optgroup label="By device type">
-                {s.types.map((t) => (
-                  <option key={t.id} value={`type:${t.id}`}>
-                    {t.name}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="By country">
-                {roots.map((r) => (
-                  <option key={r.id} value={`root:${r.id}`}>
-                    {r.name}
-                  </option>
-                ))}
-              </optgroup>
-            </select>
-          </label>
-
-          {/* margin-top is left to .stack-4; min-width 0 lets the fieldset shrink on phones */}
-          <fieldset style={{ border: 0, padding: 0, marginInline: 0, marginBottom: 0, minWidth: 0 }}>
-            <legend className="t-meta" style={{ fontWeight: 500, marginBottom: 6 }}>
-              Scenario mix
-            </legend>
-            <div className={css.checks}>
-              {SCENARIOS.map((sc) => (
-                <label key={sc.id} className={css.check}>
-                  <input type="checkbox" checked={mix.includes(sc.id)} onChange={() => toggle(sc.id)} />
-                  <span>
-                    {sc.name}
-                    <small>{sc.description}</small>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="row wrap" style={{ gap: 16, alignItems: "flex-end" }}>
-            <div className="col" style={{ gap: 4 }}>
-              <span className="t-meta" style={{ fontWeight: 500 }}>
-                Interval
-              </span>
-              <div className={css.tapSeg}>
-                <Segmented label="Interval" options={INTERVALS.map((i) => ({ id: i, label: `${i} s` }))} value={interval} onChange={(v) => setIvl(v as 1 | 3 | 5)} />
-              </div>
-            </div>
-            <label className="field">
-              <span className="t-meta" style={{ fontWeight: 500 }}>
-                Duration
-              </span>
-              <select value={duration} onChange={(e) => setDuration(Number(e.target.value))}>
-                {DURATIONS.map((d) => (
-                  <option key={d} value={d}>
-                    {d} min{d === DEFAULT_DURATION ? " (default)" : ""}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          <div className="spread wrap" style={{ paddingTop: 4 }}>
-            <span className="t-meta">
-              <b className="num" style={{ color: "var(--ink)" }}>
-                {ids.length}
-              </b>{" "}
-              devices · ≈ {fmtRate(perTick / interval)} readings/s
-            </span>
-            <button className="btn btn-primary" onClick={launch} disabled={!ids.length || !mix.length}>
-              <Icon name="play" size={14} />
-              Start {ids.length} simulations
-            </button>
-          </div>
-          {!mix.length && <p className="form-error">Choose at least one scenario.</p>}
-          {started != null && (
-            <p className="t-meta" role="status">
-              <Icon name="check" size={12} /> Started {started} simulations. Existing runs on the same devices were replaced.
-            </p>
-          )}
-        </div>
-      </section>
     </div>
   );
 }
@@ -506,297 +359,5 @@ function SimRow({ sim, now, typeName, onStop }: { sim: Simulation; now: number; 
         </button>
       </td>
     </tr>
-  );
-}
-
-/* ---------------- stress test ---------------- */
-
-type CountField = { value: number; error: null } | { value: null; error: string };
-
-/** Parses a whole-number count typed by the user; thousands separators are allowed. */
-function parseCount(raw: string, max: number, noun: string): CountField {
-  const t = raw.replace(/[\s,_]/g, "");
-  if (!t) return { value: null, error: `Enter the number of ${noun} (1 to ${n0(max)}).` };
-  if (!/^\d+$/.test(t)) return { value: null, error: `${noun[0].toUpperCase()}${noun.slice(1)} must be a whole number from 1 to ${n0(max)}.` };
-  const v = Number(t);
-  if (v < 1) return { value: null, error: `${noun[0].toUpperCase()}${noun.slice(1)} must be at least 1.` };
-  if (v > max) return { value: null, error: `A browser run is capped at ${n0(max)} ${noun}; you entered ${n0(v)}.` };
-  return { value: v, error: null };
-}
-
-function StressPanel() {
-  const { s, engine } = useIotReady();
-  const uid = useId();
-  // Raw text so the fields can be cleared and retyped; parsed and validated below.
-  const [devices, setDevices] = useState("10000");
-  const [per, setPer] = useState("10");
-  const [blurred, setBlurred] = useState({ devices: false, per: false });
-  const running = s.stressProgress != null;
-  const dev = parseCount(devices, MAX_STRESS_DEVICES, "devices");
-  const rpd = parseCount(per, MAX_READINGS_PER_DEVICE, "readings per device");
-  const valid = dev.value != null && rpd.value != null;
-  const total = valid ? dev.value * rpd.value : null;
-  const batch = total == null ? 0 : total >= 200_000 ? 10_000 : total >= 50_000 ? 5000 : 2000;
-  // Show a message once the field has content or has been left; an empty field
-  // mid-edit stays quiet until blur. Run is disabled whenever either is invalid.
-  const devError = dev.error && (devices.trim() !== "" || blurred.devices) ? dev.error : null;
-  const perError = rpd.error && (per.trim() !== "" || blurred.per) ? rpd.error : null;
-  const devErrId = `${uid}-dev-err`;
-  const perErrId = `${uid}-per-err`;
-  const short = total != null && total < SUSTAINED_MIN_READINGS;
-
-  const run = () => {
-    if (running || dev.value == null || rpd.value == null) return;
-    void engine.runStress({ devices: dev.value, readingsPerDevice: rpd.value, batchSize: batch });
-  };
-
-  return (
-    <section className="panel" aria-labelledby="stress-h">
-      <div className="panel-head">
-        <div className="col" style={{ gap: 2 }}>
-          <h2 id="stress-h" className="t-panel">
-            Bulk stress test
-          </h2>
-          <span className="t-meta">Synthetic devices through the same validate → rule path · measured live, single thread</span>
-        </div>
-      </div>
-      <div className="panel-pad stack-4">
-        <div className={css.presets}>
-          {STRESS_PRESETS.map((p) => (
-            <button
-              key={p.label}
-              type="button"
-              className="btn btn-sm"
-              aria-pressed={p.opts.devices === dev.value && p.opts.readingsPerDevice === rpd.value}
-              onClick={() => {
-                setDevices(String(p.opts.devices));
-                setPer(String(p.opts.readingsPerDevice));
-                setBlurred({ devices: false, per: false });
-              }}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
-        <form
-          className={css.stressForm}
-          noValidate
-          aria-label="Custom stress run"
-          onSubmit={(e) => {
-            e.preventDefault();
-            run();
-          }}
-        >
-          <label className="field">
-            <span className="t-meta" style={{ fontWeight: 500 }}>
-              Devices (max {n0(MAX_STRESS_DEVICES)})
-            </span>
-            <input
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              spellCheck={false}
-              value={devices}
-              onChange={(e) => setDevices(e.target.value)}
-              onBlur={() => setBlurred((b) => ({ ...b, devices: true }))}
-              aria-invalid={devError ? true : undefined}
-              aria-describedby={devError ? devErrId : undefined}
-              className={css.countInput}
-            />
-          </label>
-          <label className="field">
-            <span className="t-meta" style={{ fontWeight: 500 }}>
-              Readings / device (max {MAX_READINGS_PER_DEVICE})
-            </span>
-            <input
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              spellCheck={false}
-              value={per}
-              onChange={(e) => setPer(e.target.value)}
-              onBlur={() => setBlurred((b) => ({ ...b, per: true }))}
-              aria-invalid={perError ? true : undefined}
-              aria-describedby={perError ? perErrId : undefined}
-              className={css.countInput}
-            />
-          </label>
-          <button type="submit" className="btn btn-primary" disabled={running || !valid}>
-            <Icon name="bolt" size={14} />
-            {running ? "Running…" : total != null ? `Run ${n0(total)} ${total === 1 ? "reading" : "readings"}` : "Run stress test"}
-          </button>
-        </form>
-        {(devError || perError) && (
-          <div className="stack-2">
-            {devError && (
-              <p id={devErrId} className="form-error">
-                <Icon name="warn" size={14} /> {devError}
-              </p>
-            )}
-            {perError && (
-              <p id={perErrId} className="form-error">
-                <Icon name="warn" size={14} /> {perError}
-              </p>
-            )}
-          </div>
-        )}
-        {!devError && !perError && short && (
-          <p className="t-meta">
-            Runs under {n0(SUSTAINED_MIN_READINGS)} readings do not count towards the sustained-ingestion target, and runs that finish in under{" "}
-            {MIN_TIMED_MS} ms are too short for the timer to measure.
-          </p>
-        )}
-        {running && (
-          <div className="col" style={{ gap: 4 }} role="status">
-            <div className={css.progress} role="progressbar" aria-valuenow={Math.round((s.stressProgress ?? 0) * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Stress test progress">
-              <i style={{ width: `${(s.stressProgress ?? 0) * 100}%` }} />
-            </div>
-            <span className="t-meta num">{Math.round((s.stressProgress ?? 0) * 100)} %</span>
-          </div>
-        )}
-      </div>
-      {s.stress.length > 0 ? (
-        <>
-          <div className="table-wrap" style={{ borderTop: "1px solid var(--border)" }}>
-            <table className={`table table-compact table-static ${css.runTable}`}>
-              <thead>
-                <tr>
-                  <th>Run</th>
-                  <th className="num-cell">Devices</th>
-                  <th className="num-cell">Readings</th>
-                  <th className="num-cell">Accepted</th>
-                  <th className="num-cell">Failed</th>
-                  <th className="num-cell" title="Distinct rule × device pairs that would fire">
-                    Alerts
-                  </th>
-                  <th className="num-cell">Duration</th>
-                  <th className="num-cell">Readings/s</th>
-                  <th className="num-cell">p50 / p95 batch</th>
-                  <th>Ran at</th>
-                </tr>
-              </thead>
-              <tbody>
-                {s.stress.map((r) => {
-                  const rate = timedRate(r);
-                  return (
-                    <tr key={r.id}>
-                      <td className="mono">{r.id}</td>
-                      <td className="num-cell">{n0(r.devices)}</td>
-                      <td className="num-cell">{n0(r.readings)}</td>
-                      <td className="num-cell">{n0(r.accepted)}</td>
-                      <td className="num-cell">{n0(r.failed)}</td>
-                      <td className="num-cell">{n0(r.alertsWouldFire)}</td>
-                      <td className="num-cell">{fmtDuration(r.durationMs)} ms</td>
-                      <td className="num-cell" style={{ fontWeight: rate == null ? undefined : 600 }}>
-                        {rate == null ? (
-                          <span className={css.untimed} title={`Finished in under ${MIN_TIMED_MS} ms, below what the timer can measure`}>
-                            too short to time
-                          </span>
-                        ) : (
-                          n0(rate)
-                        )}
-                      </td>
-                      <td className="num-cell">
-                        {ms(r.p50BatchMs)} / {ms(r.p95BatchMs)} ms
-                      </td>
-                      <td className="t-meta">{fmtClock(r.ranAt)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          {s.stress.some((r) => timedRate(r) == null) && (
-            <p className={`t-meta ${css.tableNote}`}>
-              “Too short to time” means the run finished in under {MIN_TIMED_MS} ms, below what the timer can measure reliably, so no rate is shown.
-              Increase the run size, for example {LARGEST_PRESET.label}, to get a throughput figure.
-            </p>
-          )}
-        </>
-      ) : (
-        <EmptyState icon="bolt" title="No stress runs yet" body="Pick a preset and run it." />
-      )}
-    </section>
-  );
-}
-
-/* ---------------- SOW targets ---------------- */
-
-/** p95 is null while no latency samples exist. */
-function TargetsPanel({ p95 }: { p95: number | null }) {
-  const { s } = useIotReady();
-  // Only runs long and large enough to time count as "sustained" throughput.
-  const best = s.stress.reduce<number | null>((m, r) => {
-    const rate = r.readings >= SUSTAINED_MIN_READINGS ? timedRate(r) : null;
-    return rate != null && (m == null || rate > m) ? rate : m;
-  }, null);
-  const biggest = s.stress.reduce<number | null>((m, r) => (m == null || r.devices > m ? r.devices : m), null);
-  const rows: { label: string; target: string; measured: React.ReactNode }[] = [
-    { label: "Concurrent devices", target: "10,000", measured: biggest ? <>Largest browser run <b>{n0(biggest)}</b> synthetic devices</> : "Run a stress test to compare" },
-    {
-      label: "Sustained ingestion",
-      target: "100,000 readings/s",
-      measured:
-        best != null ? (
-          <>
-            Best browser run <b>{n0(best)}</b> readings/s
-          </>
-        ) : s.stress.length ? (
-          `No timed run of ${n0(SUSTAINED_MIN_READINGS)}+ readings yet; try ${LARGEST_PRESET.label}`
-        ) : (
-          "Run a stress test to compare"
-        ),
-    },
-    { label: "Burst ingestion", target: "1,000,000 readings/s", measured: "Not measurable in a browser" },
-    {
-      label: "Stored records",
-      target: "100 million",
-      measured: (
-        <>
-          <b>{n0(s.ingest.accepted)}</b> readings accepted this session; the pipeline keeps latest values only
-        </>
-      ),
-    },
-    {
-      label: "Alert latency",
-      target: "< 1 s",
-      measured:
-        p95 == null ? (
-          "No latency samples yet"
-        ) : (
-          <>
-            Reading → alert p95 <b>{ms(p95)} ms</b> measured live
-          </>
-        ),
-    },
-    { label: "Historical query", target: "< 2 s", measured: "Needs the time-series store" },
-  ];
-  return (
-    <section className="panel" aria-labelledby="tgt-h">
-      <div className="panel-head">
-        <div className="col" style={{ gap: 2 }}>
-          <h2 id="tgt-h" className="t-panel">
-            SOW performance targets
-          </h2>
-          <span className="t-meta">Targets, not results</span>
-        </div>
-        <Icon name="cpu" />
-      </div>
-      <div className={css.targets}>
-        {rows.map((r) => (
-          <div key={r.label} className={css.target}>
-            <div className="col" style={{ gap: 2 }}>
-              <span className="t-meta">{r.label}</span>
-              <span className={css.targetValue}>{r.target}</span>
-            </div>
-            <span className={css.awaiting}>Target: awaiting server benchmark</span>
-            <span className={css.measured}>{r.measured}</span>
-          </div>
-        ))}
-      </div>
-      <p className="t-meta" style={{ padding: "12px 16px", borderTop: "1px solid var(--border)" }}>
-        The production path is a server ingestion tier feeding a time-series store; those targets are benchmarked there, separately. Browser figures show the pipeline logic works, not production capacity.
-      </p>
-    </section>
   );
 }

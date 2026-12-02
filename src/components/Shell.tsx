@@ -42,8 +42,6 @@ const NAV: { section: string; items: NavItem[] }[] = [
     section: "Investigations",
     items: [
       { href: "/assets", label: "Asset Performance", icon: "queue", also: ["/investigations"] },
-      { href: "/sources", label: "Data Sources", icon: "source" },
-      { href: "/concept/integration", label: "Integration concept", icon: "pulse" },
     ],
   },
 ];

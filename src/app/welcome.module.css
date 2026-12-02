@@ -39,8 +39,8 @@
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  gap: 2.5rem;
-  align-items: start;
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: center;
   padding: 3.5rem 0 1.5rem;
 }
 .h1 {
@@ -120,47 +120,14 @@
 }
 .heroArt {
   position: relative;
-}
-.heroStage {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 0.875rem;
-  border: 1px solid var(--border-strong);
-  border-radius: 1.25rem;
-  background: linear-gradient(165deg, #f8fcfb 0%, #eaf2f1 100%);
-  box-shadow: var(--shadow-2);
-}
-.heroStageHead {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.125rem 0.375rem;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.heroStageDot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--action);
-  box-shadow: 0 0 0 0.25rem var(--action-soft);
-}
-.heroScene {
-  border: 1px solid var(--border);
-  border-radius: 0.875rem;
-  background: radial-gradient(120% 95% at 78% 8%, #e7f1ef 0%, rgba(231, 241, 239, 0) 58%), var(--surface);
-  padding: 0.5rem 0.75rem 0;
-  overflow: hidden;
-}
-.heroTwin {
-  position: static;
-  margin: 0;
   width: 100%;
-  max-width: none;
+  max-width: 44rem;
+  justify-self: end;
+}
+.heroArt svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 /* ---------- metric strip ---------- */
@@ -348,6 +315,25 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 1.25rem;
+}
+.signalTop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+.signalDevice {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: linear-gradient(160deg, #f7fbfa, #eef5f4);
+  box-shadow: var(--shadow-1);
+}
+.twinWide {
+  width: 100%;
+  margin-top: auto;
 }
 .lanes {
   display: grid;
@@ -590,8 +576,13 @@
   .screens,
   .lanes,
   .worth,
+  .signalTop,
   .sectionHead {
     grid-template-columns: 1fr;
+  }
+  .heroArt {
+    max-width: 36rem;
+    justify-self: center;
   }
   .worthStory {
     border-right: 0;
@@ -620,8 +611,9 @@
     font-size: clamp(2.375rem, 9vw, 3rem);
     line-height: 1.1;
   }
-  .heroStage {
-    padding: 0.625rem;
+  .heroArt {
+    max-width: 30rem;
+    justify-self: center;
   }
   .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));

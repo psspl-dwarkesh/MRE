@@ -40,7 +40,7 @@ const QUESTIONS = [
   },
   {
     q: "Can we combine millions of readings from different systems in real time?",
-    a: "Every reading is validated, counted and stored; the stress test measures throughput in real time.",
+    a: "Every reading is validated, counted and stored, with ingestion rate and latency measured as it happens.",
     href: "/processing",
     go: "Processing",
   },
@@ -118,16 +118,7 @@ export default function Welcome() {
             </ul>
           </div>
           <div className={`${w.heroArt} reveal`} data-d="1">
-            <div className={w.heroStage}>
-              <div className={w.heroStageHead}>
-                <span className={w.heroStageDot} aria-hidden />
-                Live fleet · Shah Alam, Malaysia
-              </div>
-              <div className={w.heroScene}>
-                <IsoSite />
-              </div>
-              <LiveTwinCard className={w.heroTwin} />
-            </div>
+            <IsoSite />
           </div>
         </section>
 
@@ -275,10 +266,17 @@ export default function Welcome() {
           </Reveal>
           <Reveal>
             <div className={w.signal}>
-              <div className={`${w.card} ${w.cardPad}`}>
-                <p className={w.cardTitle}>One reading, traced</p>
-                <p className={w.cardSub}>Motor 113 at Shah Alam · live sequence</p>
-                <SignalGraph />
+              <div className={w.signalTop}>
+                <div className={`${w.card} ${w.cardPad}`}>
+                  <p className={w.cardTitle}>One reading, traced</p>
+                  <p className={w.cardSub}>Motor 113 at Shah Alam · live sequence</p>
+                  <SignalGraph />
+                </div>
+                <div className={w.signalDevice}>
+                  <p className={w.cardTitle}>A device, live</p>
+                  <p className={w.cardSub}>Every asset reports like this, every 1 to 5 seconds.</p>
+                  <LiveTwinCard className={w.twinWide} />
+                </div>
               </div>
               <div className={`${w.card} ${w.cardPad} ${w.lanes}`}>
                 <div>
@@ -348,8 +346,8 @@ export default function Welcome() {
                   <Link href="/investigations/INV-2007" className="btn btn-primary">
                     Open the GEN-07 case <Icon name="chevron" />
                   </Link>
-                  <Link href="/concept/integration" className="btn">
-                    Integration concept
+                  <Link href="/assets" className="btn">
+                    Investigation queue
                   </Link>
                 </div>
                 <p className="t-meta" style={{ marginTop: 14 }}>
