@@ -38,9 +38,9 @@
 /* ---------- hero ---------- */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
-  gap: 2rem;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 2.5rem;
+  align-items: start;
   padding: 3.5rem 0 1.5rem;
 }
 .h1 {
@@ -68,6 +68,42 @@
   gap: 0.75rem;
   flex-wrap: wrap;
   margin-top: 1.75rem;
+}
+.heroProof {
+  list-style: none;
+  margin: 2.25rem 0 0;
+  padding: 1.75rem 0 0;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 1.125rem;
+}
+.heroProof li {
+  display: grid;
+  grid-template-columns: 2.25rem 1fr;
+  gap: 0.875rem;
+  align-items: start;
+}
+.proofIco {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.6875rem;
+  display: grid;
+  place-items: center;
+  background: var(--action-soft);
+  color: var(--action);
+  border: 1px solid var(--border);
+}
+.heroProof strong {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 620;
+  color: var(--ink);
+  margin-bottom: 0.1875rem;
+}
+.heroProof li > span:last-child {
+  font-size: 0.84375rem;
+  line-height: 1.25rem;
+  color: var(--muted);
 }
 .fine {
   margin-top: 1.125rem;
