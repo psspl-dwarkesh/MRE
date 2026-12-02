@@ -511,20 +511,6 @@ a.stat { color: inherit; }
   color: var(--critical);
 }
 .nav-item .nav-count[data-tone="live"] { background: var(--ok-soft); color: var(--ok); }
-.shell-pulse {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  height: 1.75rem;
-  padding: 0 0.625rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  font-size: 0.75rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-.shell-pulse b { color: var(--ink); font-weight: 600; }
 
 /* ---------- chart ---------- */
 .ts-chart { position: relative; width: 100%; }
@@ -755,17 +741,19 @@ a.stat { color: inherit; }
     top: 0;
     z-index: 20;
   }
+  /* --hover is almost the rail tint, so give rail items a translucent-white hover that
+     reads against the gradient (and echoes the white active chip). */
+  .shell-nav .nav-item:hover { background: rgba(255, 255, 255, 0.55); }
 }
 
-/* Header layout. The start group (menu, home, live pulse) gives way first: only the
-   menu's page label may shrink, with an ellipsis. The live pulse, the pills and
+/* Header layout. The start group (menu, home) gives way first: only the
+   menu's page label may shrink, with an ellipsis. The pills and
    the end group (saved pill, Reset data, Operations) never shrink or wrap, so nothing overlaps.
    When the end group holds the Reset data button it needs more room, so the start group hides more. */
 .shell-header-start { flex: 1 1 auto; min-width: 0; }
 .shell-header-end { flex: none; }
 .shell-header .badge,
-.shell-header .pill,
-.shell-pulse { flex: none; white-space: nowrap; }
+.shell-header .pill { flex: none; white-space: nowrap; }
 .shell-menu { display: none; position: relative; flex: 0 1 auto; min-width: 0; }
 .shell-menu > svg { flex: none; }
 .shell-menu > span:not(.visually-hidden) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -781,16 +769,12 @@ a.stat { color: inherit; }
 @media (min-width: 921px) and (max-width: 1180px) {
   .shell-header:has(.shell-header-end > .btn) .pill[aria-hidden] { display: none; }
 }
-@media (min-width: 921px) and (max-width: 1000px) {
-  .shell-header:has(.shell-header-end > .btn) .shell-pulse > span:not(.live-tag) { display: none; }
-}
 @media (max-width: 920px) {
   .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--header-h) 1fr; grid-template-areas: "header" "main"; }
   .shell-menu { display: inline-flex; height: 2rem; }
   .shell-home { display: inline-flex; }
   .shell-header { padding: 0 var(--s3) 0 var(--s2); gap: var(--s2); }
-  .shell-header .pill,
-  .shell-pulse > span:not(.live-tag) { display: none; }
+  .shell-header .pill { display: none; }
   /* The primary nav becomes a sheet under the header, opened by the Menu button. */
   .shell-nav {
     display: none;
@@ -818,7 +802,6 @@ a.stat { color: inherit; }
   .shell-home .col { display: none; }
 }
 @media (max-width: 520px) {
-  .shell-pulse { display: none; }
   .page-title { font-size: 1.5rem; line-height: 1.875rem; }
 }
 @media (max-width: 440px) {

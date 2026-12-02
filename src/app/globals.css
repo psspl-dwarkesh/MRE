@@ -430,14 +430,18 @@ textarea:focus {
   display: flex;
   align-items: center;
   padding: 0 var(--s4);
-  background: var(--surface);
+  /* Cool teal tint, continuous with the nav so the whole left column reads as one rail. */
+  background: linear-gradient(180deg, #f1f6f5 0%, #eef4f3 100%);
   border-bottom: 1px solid var(--border);
-  border-right: 1px solid var(--border);
+  border-right: 1px solid var(--border-strong);
 }
 .shell-nav {
   grid-area: nav;
-  background: var(--surface);
-  border-right: 1px solid var(--border);
+  /* Premium navigation rail: a subtle cool gradient that sits apart from the white panels
+     and the grey canvas, with a crisp strong right edge and a faint lift off the content. */
+  background: linear-gradient(180deg, #f1f6f5 0%, #e7eef0 100%);
+  border-right: 1px solid var(--border-strong);
+  box-shadow: 1px 0 0 rgba(23, 43, 56, 0.03);
   padding: var(--s3) var(--s2);
   display: flex;
   flex-direction: column;
@@ -468,9 +472,11 @@ textarea:focus {
   color: var(--ink);
 }
 .nav-item[aria-current="page"] {
-  background: var(--selected);
+  /* White chip lifts the current page clearly off the tinted rail; the ::before teal bar stays. */
+  background: var(--surface);
   color: var(--action);
   font-weight: 600;
+  box-shadow: 0 1px 2px rgba(23, 43, 56, 0.06);
 }
 .nav-section {
   font-size: 0.6875rem;
@@ -822,7 +828,10 @@ textarea:focus {
   .shell-nav {
     flex-direction: row;
     overflow-x: auto;
+    /* The rail tint is a desktop treatment; the full-width mobile sheet stays on the plain surface. */
+    background: var(--surface);
     border-right: none;
+    box-shadow: none;
     border-bottom: 1px solid var(--border);
   }
   .nav-section {

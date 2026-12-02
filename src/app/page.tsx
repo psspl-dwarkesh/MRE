@@ -89,8 +89,16 @@ export default function Welcome() {
             </div>
           </div>
           <div className={`${w.heroArt} reveal`} data-d="1">
-            <IsoSite />
-            <LiveTwinCard className={w.heroTwin} />
+            <div className={w.heroStage}>
+              <div className={w.heroStageHead}>
+                <span className={w.heroStageDot} aria-hidden />
+                Live fleet · Shah Alam, Malaysia
+              </div>
+              <div className={w.heroScene}>
+                <IsoSite />
+              </div>
+              <LiveTwinCard className={w.heroTwin} />
+            </div>
           </div>
         </section>
 

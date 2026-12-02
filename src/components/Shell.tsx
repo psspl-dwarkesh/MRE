@@ -110,7 +110,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const canReset = touched || savedState;
   const openAlerts = s ? alertCounts(s.alerts).open : 0;
   const running = s ? s.sims.filter((x) => x.status === "running").length : 0;
-  const rate = s ? s.ingest.rate.slice(-5).reduce((a, b) => a + b, 0) / 5 : 0;
 
   const reset = () => {
     resetLocal();
@@ -149,20 +148,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Link href="/" className="shell-home" aria-label="Asset Performance home">
             <Wordmark compact />
           </Link>
-          {s && (
-            <span className="shell-pulse" title="Live fleet telemetry">
-              <span className="live-tag">
-                <i aria-hidden />
-                Live
-              </span>
-              <span>
-                <b>{Math.round(rate)}</b> readings/s
-              </span>
-              <span>
-                <b>{running}</b> simulations
-              </span>
-            </span>
-          )}
         </div>
         <div className="row shell-header-end" style={{ gap: 12 }}>
           {touched && (

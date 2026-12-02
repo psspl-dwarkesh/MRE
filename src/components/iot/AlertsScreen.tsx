@@ -222,11 +222,11 @@ export function AlertsScreen() {
     setSelected(new Set());
   };
 
-  const countCards: { key: string; label: string; value: number; tone: string; pressed: boolean; apply: () => void }[] = [
-    { key: "active", label: "Active", value: counts.active, tone: counts.active ? "critical" : "ok", pressed: f.status === "active" && f.severity === "all", apply: () => applyFilters({ ...f, status: "active", severity: "all" }) },
-    { key: "ack", label: "Acknowledged", value: counts.acknowledged, tone: "neutral", pressed: f.status === "acknowledged", apply: () => applyFilters({ ...f, status: "acknowledged", severity: "all" }) },
-    { key: "resolved", label: "Resolved", value: counts.resolved, tone: "ok", pressed: f.status === "resolved", apply: () => applyFilters({ ...f, status: "resolved", severity: "all" }) },
-    { key: "crit", label: "Critical open", value: counts.critical, tone: counts.critical ? "critical" : "ok", pressed: f.status === "open" && f.severity === "critical", apply: () => applyFilters({ ...f, status: "open", severity: "critical" }) },
+  const countCards: { key: string; label: string; icon: string; value: number; tone: string; pressed: boolean; apply: () => void }[] = [
+    { key: "active", label: "Active", icon: "alerts", value: counts.active, tone: counts.active ? "critical" : "ok", pressed: f.status === "active" && f.severity === "all", apply: () => applyFilters({ ...f, status: "active", severity: "all" }) },
+    { key: "ack", label: "Acknowledged", icon: "check", value: counts.acknowledged, tone: "neutral", pressed: f.status === "acknowledged", apply: () => applyFilters({ ...f, status: "acknowledged", severity: "all" }) },
+    { key: "resolved", label: "Resolved", icon: "check", value: counts.resolved, tone: "ok", pressed: f.status === "resolved", apply: () => applyFilters({ ...f, status: "resolved", severity: "all" }) },
+    { key: "crit", label: "Critical open", icon: "warn", value: counts.critical, tone: counts.critical ? "critical" : "ok", pressed: f.status === "open" && f.severity === "critical", apply: () => applyFilters({ ...f, status: "open", severity: "critical" }) },
   ];
 
   return (
@@ -247,7 +247,10 @@ export function AlertsScreen() {
       <div className={`${css.counts} reveal`} data-d="1">
         {countCards.map((c) => (
           <button key={c.key} type="button" className={`panel stat ${css.countBtn}`} data-tone={c.tone} aria-pressed={c.pressed} onClick={c.apply}>
-            <span className="stat-label">{c.label}</span>
+            <span className="stat-label">
+              <Icon name={c.icon} size={14} />
+              {c.label}
+            </span>
             <span className="stat-value">{c.value}</span>
             <span className="stat-sub">{c.pressed ? "Filter applied" : "Click to filter"}</span>
           </button>
