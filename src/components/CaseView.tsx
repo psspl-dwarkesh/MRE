@@ -10,7 +10,7 @@ import { fmtDateTime, fmtRange } from "@/lib/domain/time";
 import { buildCaseCsv, csvFilename } from "@/lib/domain/csv";
 import type { CaseStatus } from "@/lib/domain/types";
 import type { Citation } from "@/lib/domain/explain";
-import { Icon, PriorityBadge, SampleTag, StatusBadge, statusLabel } from "./ui";
+import { Icon, PriorityBadge, StatusBadge, statusLabel } from "./ui";
 import { TrendChart } from "./TrendChart";
 import { ExplainDrawer } from "./ExplainDrawer";
 
@@ -44,7 +44,7 @@ export function CaseView({ invId, variant = "full" }: { invId: string; variant?:
       <div className="panel panel-pad stack-3" role="status">
         <h1 className="t-panel">Investigation not found</h1>
         <p className="muted t-body">
-          There is no investigation <span className="kbd">{invId}</span> in this sample workspace.
+          There is no investigation <span className="kbd">{invId}</span> in this workspace.
         </p>
         <Link href="/assets" className="btn" style={{ width: "fit-content" }}>
           <Icon name="back" /> Back to investigations
@@ -150,7 +150,6 @@ export function CaseView({ invId, variant = "full" }: { invId: string; variant?:
               {asset?.name} · {inv.assetId} · {site?.name} · {inv.signal.intervalLabel}
             </p>
           </div>
-          <SampleTag context={site?.timezoneLabel} />
         </div>
 
         {/* Key fields */}
@@ -222,7 +221,7 @@ export function CaseView({ invId, variant = "full" }: { invId: string; variant?:
                   )}
                 </>
               ) : (
-                <p className="muted">No measured series for this case. The evidence is an event record — see the panel on the right.</p>
+                <p className="muted">No measured series for this case. The evidence is an event record. See the panel on the right.</p>
               )}
             </div>
           </div>
@@ -348,7 +347,7 @@ export function CaseView({ invId, variant = "full" }: { invId: string; variant?:
                   <span className="badge badge-attention"><Icon name="warn" size={12} /> Needs mapping</span>
                   {detached.map((ev) => (
                     <p key={ev.id} className="t-meta" style={{ marginTop: 6 }}>
-                      {ev.label} left this case — its source record is no longer mapped to {asset?.name}.{" "}
+                      {ev.label} left this case. Its source record is no longer mapped to {asset?.name}.{" "}
                       <Link href={`/sources?source=${ev.sourceId}`}>Review mapping</Link>
                     </p>
                   ))}

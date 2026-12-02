@@ -1,4 +1,4 @@
-// Deterministic seed for the IoT platform. Fictional sites near real cities.
+// Deterministic seed for the IoT platform. Sites near real cities.
 // Times are relative to `now` so the fleet always looks current.
 
 import type { Alert, AttributeDef, Device, DeviceType, Entity, Rule, Condition } from "./types.ts";
@@ -9,7 +9,7 @@ import { hashStr, unit } from "./prng.ts";
  * another version is discarded, so returning visitors always see the current
  * fleet. Bump it whenever entities, types, devices, rules or alerts change.
  */
-export const SEED_VERSION = 2;
+export const SEED_VERSION = 3;
 
 const attr = (
   key: string,
@@ -118,7 +118,12 @@ export const SEED_ENTITIES: Entity[] = [
   { id: "MY-SEL", name: "Selangor", parentId: "MY", level: "State", geo: { lat: 3.3, lng: 101.5 } },
   { id: "MY-SEL-SHA", name: "Shah Alam Plant", parentId: "MY-SEL", level: "Site", geo: { lat: 3.0733, lng: 101.5185 } },
   { id: "MY-SEL-SHA-L1", name: "Line 1", parentId: "MY-SEL-SHA", level: "Unit" },
-  { id: "NL", name: "Netherlands", parentId: null, level: "Country", geo: { lat: 52.2, lng: 5.5 } },
+  { id: "NL", name: "Netherlands", parentId: null, level: "Country", geo: { lat: 52.3, lng: 5.0 } },
+  { id: "NL-NH", name: "North Holland", parentId: "NL", level: "Province", geo: { lat: 52.38, lng: 4.9 } },
+  { id: "NL-NH-AMS", name: "Amsterdam Energy Centre", parentId: "NL-NH", level: "Site", geo: { lat: 52.3702, lng: 4.8952 } },
+  { id: "NL-NH-AMS-U", name: "Engine Hall", parentId: "NL-NH-AMS", level: "Unit" },
+  { id: "NL-NH-ZAA", name: "Zaandam Plant", parentId: "NL-NH", level: "Site", geo: { lat: 52.4389, lng: 4.8295 } },
+  { id: "NL-NH-ZAA-U", name: "Utilities Block", parentId: "NL-NH-ZAA", level: "Unit" },
   { id: "NL-GR", name: "Groningen", parentId: "NL", level: "Province", geo: { lat: 53.2, lng: 6.6 } },
   { id: "NL-GR-EEM", name: "Eemshaven Energy Centre", parentId: "NL-GR", level: "Site", geo: { lat: 53.4386, lng: 6.8347 } },
   { id: "NL-GR-EEM-H", name: "Engine Hall", parentId: "NL-GR-EEM", level: "Unit" },
@@ -157,10 +162,10 @@ const SPECS: DevSpec[] = [
   { id: "MTR-113", name: "Motor 113", typeId: "motor", entityId: "MY-SEL-SHA-L1", condition: "bearing_wear", manufacturer: "Siemens", model: "1LE1 315", installed: "2017-03-03" },
   { id: "EM-114", name: "Energy Meter 114", typeId: "meter", entityId: "MY-SEL-SHA-L1", offlineHours: 6, manufacturer: "ABB", model: "M4M 30", installed: "2021-07-01" },
   { id: "GEN-03", name: "Genset 03", typeId: "genset", entityId: "NL-GR-EEM-H", manufacturer: "INNIO Jenbacher", model: "J620 · 3.0 MW", installed: "2016-09-01" },
-  { id: "GEN-05", name: "Genset 05", typeId: "genset", entityId: "NL-GR-EEM-H", manufacturer: "INNIO Jenbacher", model: "J620 · 3.0 MW", installed: "2016-09-01" },
+  { id: "GEN-05", name: "Genset 05", typeId: "genset", entityId: "NL-NH-AMS-U", manufacturer: "INNIO Jenbacher", model: "J620 · 3.0 MW", installed: "2016-09-01" },
   { id: "GEN-07", name: "Genset 07", typeId: "genset", entityId: "NL-GR-EEM-H", condition: "underperforming", manufacturer: "INNIO Jenbacher", model: "J620 · 3.0 MW", installed: "2016-09-03" },
-  { id: "GEN-09", name: "Genset 09", typeId: "genset", entityId: "NL-GR-EEM-H", manufacturer: "INNIO Jenbacher", model: "J620 · 3.0 MW", installed: "2016-09-03" },
-  { id: "GEN-12", name: "Genset 12", typeId: "genset", entityId: "NL-GR-EEM-H", manufacturer: "INNIO Jenbacher", model: "J620 · 3.0 MW", installed: "2016-09-05" },
+  { id: "GEN-09", name: "Genset 09", typeId: "genset", entityId: "NL-NH-AMS-U", manufacturer: "INNIO Jenbacher", model: "J620 · 3.0 MW", installed: "2016-09-03" },
+  { id: "GEN-12", name: "Genset 12", typeId: "genset", entityId: "NL-NH-ZAA-U", manufacturer: "INNIO Jenbacher", model: "J620 · 3.0 MW", installed: "2016-09-05" },
   { id: "EM-EEM", name: "Grid Meter EEM", typeId: "meter", entityId: "NL-GR-EEM", manufacturer: "Landis+Gyr", model: "E650", installed: "2016-08-20" },
 ];
 
@@ -228,7 +233,7 @@ export function buildRules(now: number): Rule[] {
   return [
     r({ id: "R-001", name: "Gearbox overheating", deviceTypeId: "gearbox", deviceId: null, attr: "gearbox_temp", op: "gt", value: 90, severity: "critical" }),
     r({ id: "R-002", name: "Bearing temperature high", deviceTypeId: null, deviceId: null, attr: "bearing_temp", op: "gt", value: 85, severity: "warning" }),
-    r({ id: "R-003", name: "Vibration — ISO 10816 zone D", deviceTypeId: null, deviceId: null, attr: "vibration", op: "gt", value: 7.1, severity: "critical" }),
+    r({ id: "R-003", name: "Vibration (ISO 10816 zone D)", deviceTypeId: null, deviceId: null, attr: "vibration", op: "gt", value: 7.1, severity: "critical" }),
     r({ id: "R-004", name: "Vibration elevated (sustained)", deviceTypeId: null, deviceId: null, attr: "vibration", op: "sustained", value: 4.5, windowSec: 30, severity: "warning" }),
     r({ id: "R-005", name: "Sudden bearing temperature change", deviceTypeId: null, deviceId: null, attr: "bearing_temp", op: "change", value: 12, severity: "warning" }),
     r({ id: "R-006", name: "Reduced power output", deviceTypeId: "genset", deviceId: null, attr: "power_generation", op: "lt", value: 1500, severity: "warning" }),
@@ -250,16 +255,16 @@ export function buildAlerts(devices: Device[], now: number): Alert[] {
     ...p,
   });
   return [
-    a({ id: "AL-1042", ruleId: "R-001", ruleName: "Gearbox overheating", deviceId: "GBX-002", attr: "gearbox_temp", severity: "critical", value: 98, threshold: "> 90 °C", message: "Gearbox 002 — temperature threshold exceeded", t: now - 3.1 * H, lastT: now - 2.75 * H, occurrences: 14 }),
-    a({ id: "AL-1041", ruleId: "R-002", ruleName: "Bearing temperature high", deviceId: "MTR-113", attr: "bearing_temp", severity: "warning", value: 86.4, threshold: "> 85 °C", message: "Motor 113 — bearing temperature high", t: now - 0.8 * H, occurrences: 6 }),
-    a({ id: "AL-1040", ruleId: "R-006", ruleName: "Reduced power output", deviceId: "GEN-07", attr: "power_generation", severity: "warning", value: 1362, threshold: "< 1,500 kW", message: "Genset 07 — output below expected for the load demand", t: now - 7.5 * H, lastT: now - 0.2 * H, occurrences: 22, note: "Linked to investigation INV-2007." }),
-    a({ id: "AL-1039", ruleId: "R-007", ruleName: "Excessive energy consumption", deviceId: "EM-104", attr: "power_consumption", severity: "warning", value: 191.2, threshold: "> 180 kW", message: "Energy Meter 104 — consumption above expected", t: now - 9.2 * H, occurrences: 31 }),
-    a({ id: "AL-1037", ruleId: "R-004", ruleName: "Vibration elevated (sustained)", deviceId: "PMP-102", attr: "vibration", severity: "warning", value: 5.62, threshold: "> 4.5 mm/s for 30 s", message: "Pump 102 — vibration elevated", t: now - 5.4 * H, status: "acknowledged", ackBy: "A. Okafor", ackAt: now - 5 * H, occurrences: 9 }),
-    a({ id: "AL-1031", ruleId: "R-003", ruleName: "Vibration — ISO 10816 zone D", deviceId: "MTR-001", attr: "vibration", severity: "critical", value: 7.42, threshold: "> 7.1 mm/s", message: "Motor 001 — vibration in zone D", t: now - 38 * H, status: "resolved", ackBy: "L. Brandt", ackAt: now - 37.6 * H, resolvedBy: "L. Brandt", resolvedAt: now - 30 * H, note: "Coupling realigned; vibration back to 2.3 mm/s." }),
-    a({ id: "AL-1028", ruleId: "R-009", ruleName: "Generator temperature out of band", deviceId: "GEN-M03", attr: "generator_temp", severity: "critical", value: 112.6, threshold: "outside 30–110 °C", message: "Genset M03 — generator temperature out of band", t: now - 52 * H, status: "resolved", ackBy: "S. Nguyen", ackAt: now - 51.8 * H, resolvedBy: "S. Nguyen", resolvedAt: now - 47 * H, note: "Cooling fan replaced." }),
-    a({ id: "AL-1024", ruleId: "R-006", ruleName: "Reduced power output", deviceId: "GEN-05", attr: "power_generation", severity: "warning", value: 1420, threshold: "< 1,500 kW", message: "Genset 05 — reduced power output", t: now - 70 * H, status: "resolved", resolvedBy: "R. Meijer", resolvedAt: now - 66 * H, note: "Grid export limit window — not equipment loss." }),
-    a({ id: "AL-1019", ruleId: "R-002", ruleName: "Bearing temperature high", deviceId: "PMP-003", attr: "bearing_temp", severity: "warning", value: 87.1, threshold: "> 85 °C", message: "Pump 003 — bearing temperature high", t: now - 101 * H, status: "resolved", resolvedBy: "A. Okafor", resolvedAt: now - 98 * H, note: "Re-greased bearing." }),
-    a({ id: "AL-1012", ruleId: "R-003", ruleName: "Vibration — ISO 10816 zone D", deviceId: "GBX-112", attr: "vibration", severity: "critical", value: 7.9, threshold: "> 7.1 mm/s", message: "Gearbox 112 — vibration in zone D", t: now - 140 * H, status: "resolved", resolvedBy: "L. Brandt", resolvedAt: now - 131 * H, note: "Loose mounting bolt torqued." }),
+    a({ id: "AL-1042", ruleId: "R-001", ruleName: "Gearbox overheating", deviceId: "GBX-002", attr: "gearbox_temp", severity: "critical", value: 98, threshold: "> 90 °C", message: "Gearbox 002: temperature threshold exceeded", t: now - 3.1 * H, lastT: now - 2.75 * H, occurrences: 14 }),
+    a({ id: "AL-1041", ruleId: "R-002", ruleName: "Bearing temperature high", deviceId: "MTR-113", attr: "bearing_temp", severity: "warning", value: 86.4, threshold: "> 85 °C", message: "Motor 113: bearing temperature high", t: now - 0.8 * H, occurrences: 6 }),
+    a({ id: "AL-1040", ruleId: "R-006", ruleName: "Reduced power output", deviceId: "GEN-07", attr: "power_generation", severity: "warning", value: 1362, threshold: "< 1,500 kW", message: "Genset 07: output below expected for the load demand", t: now - 7.5 * H, lastT: now - 0.2 * H, occurrences: 22, note: "Linked to investigation INV-2007." }),
+    a({ id: "AL-1039", ruleId: "R-007", ruleName: "Excessive energy consumption", deviceId: "EM-104", attr: "power_consumption", severity: "warning", value: 191.2, threshold: "> 180 kW", message: "Energy Meter 104: consumption above expected", t: now - 9.2 * H, occurrences: 31 }),
+    a({ id: "AL-1037", ruleId: "R-004", ruleName: "Vibration elevated (sustained)", deviceId: "PMP-102", attr: "vibration", severity: "warning", value: 5.62, threshold: "> 4.5 mm/s for 30 s", message: "Pump 102: vibration elevated", t: now - 5.4 * H, status: "acknowledged", ackBy: "A. Okafor", ackAt: now - 5 * H, occurrences: 9 }),
+    a({ id: "AL-1031", ruleId: "R-003", ruleName: "Vibration (ISO 10816 zone D)", deviceId: "MTR-001", attr: "vibration", severity: "critical", value: 7.42, threshold: "> 7.1 mm/s", message: "Motor 001: vibration in zone D", t: now - 38 * H, status: "resolved", ackBy: "L. Brandt", ackAt: now - 37.6 * H, resolvedBy: "L. Brandt", resolvedAt: now - 30 * H, note: "Coupling realigned; vibration back to 2.3 mm/s." }),
+    a({ id: "AL-1028", ruleId: "R-009", ruleName: "Generator temperature out of band", deviceId: "GEN-M03", attr: "generator_temp", severity: "critical", value: 112.6, threshold: "outside 30–110 °C", message: "Genset M03: generator temperature out of band", t: now - 52 * H, status: "resolved", ackBy: "S. Nguyen", ackAt: now - 51.8 * H, resolvedBy: "S. Nguyen", resolvedAt: now - 47 * H, note: "Cooling fan replaced." }),
+    a({ id: "AL-1024", ruleId: "R-006", ruleName: "Reduced power output", deviceId: "GEN-05", attr: "power_generation", severity: "warning", value: 1420, threshold: "< 1,500 kW", message: "Genset 05: reduced power output", t: now - 70 * H, status: "resolved", resolvedBy: "R. Meijer", resolvedAt: now - 66 * H, note: "Grid export limit window:not equipment loss." }),
+    a({ id: "AL-1019", ruleId: "R-002", ruleName: "Bearing temperature high", deviceId: "PMP-003", attr: "bearing_temp", severity: "warning", value: 87.1, threshold: "> 85 °C", message: "Pump 003: bearing temperature high", t: now - 101 * H, status: "resolved", resolvedBy: "A. Okafor", resolvedAt: now - 98 * H, note: "Re-greased bearing." }),
+    a({ id: "AL-1012", ruleId: "R-003", ruleName: "Vibration (ISO 10816 zone D)", deviceId: "GBX-112", attr: "vibration", severity: "critical", value: 7.9, threshold: "> 7.1 mm/s", message: "Gearbox 112: vibration in zone D", t: now - 140 * H, status: "resolved", resolvedBy: "L. Brandt", resolvedAt: now - 131 * H, note: "Loose mounting bolt torqued." }),
   ];
 }
 

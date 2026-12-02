@@ -30,7 +30,7 @@ export function buildCaseCsv(state: DemoState, invId: string): string {
   const unit = inv.signal.unit || baseline?.unit || "";
 
   const lines: string[] = [];
-  lines.push(row(["# Asset Performance — case export (sample data)"]));
+  lines.push(row(["# Asset Performance case export"]));
   // Column order is stable: interval_gap_mwh stays at index 13.
   lines.push(
     row([
@@ -72,13 +72,13 @@ export function buildCaseCsv(state: DemoState, invId: string): string {
 
   lines.push(row([]));
   lines.push(row(["# summary"]));
-  lines.push(row(["pricing", energy ? "priced" : `not priced — ${inv.impactBasis}`]));
+  lines.push(row(["pricing", energy ? "priced" : `not priced: ${inv.impactBasis}`]));
   lines.push(row(["eligible_intervals", energy ? energy.eligibleCount : ""]));
   lines.push(row(["estimated_gap_mwh", energy?.gapMwh ?? ""]));
   lines.push(row(["rate_eur_per_mwh", energy?.ratePerMwh ?? ""]));
   lines.push(row(["gross_exposure_eur", energy?.exposureEur ?? ""]));
   lines.push(row(["baseline_revision", baseline?.revision ?? ""]));
-  lines.push(row(["generated_from", "deterministic Evidence summary — sample data"]));
+  lines.push(row(["generated_from", "deterministic Evidence summary"]));
 
   return lines.join("\r\n") + "\r\n";
 }

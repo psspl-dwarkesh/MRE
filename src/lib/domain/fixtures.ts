@@ -1,4 +1,4 @@
-// Deterministic sample data. Everything here is fictional and labelled
+// Deterministic fixture data for the investigation workspace.
 // "Sample data" in the UI. The GEN-07 numbers are fixed so that the case view,
 // Explain finding and CSV export agree: six eligible 10-minute intervals with a
 // 2.4 MW expected / 2.0 MW observed mean give a 0.4 MWh gap (€30 at €75/MWh,
@@ -46,7 +46,7 @@ const sites: Site[] = [
   },
   {
     id: "site-energy",
-    name: "Eemshaven Energy Centre (sample)",
+    name: "Eemshaven Energy Centre",
     kind: "energy",
     timezone: "Europe/Amsterdam",
     timezoneLabel: "CET (UTC+01:00)",
@@ -148,7 +148,7 @@ const mappings: Mapping[] = [
 
 /* ---------------- Raw rows (import batches) ---------------- */
 
-// GEN-07 SCADA batch — the authored case series mirrors these ids.
+// GEN-07 SCADA batch:the authored case series mirrors these ids.
 const scadaRows: RawRow[] = [
   scada("SC-0700", "2026-11-27T10:00:00+01:00", 1960),
   scada("SC-0710", "2026-11-27T10:10:00+01:00", 2010),
@@ -261,7 +261,7 @@ const gen07Baseline: Baseline = {
     start: p.t,
     expected: EXPECTED_KW,
     eligible: !p.missing && !p.excludedReason,
-    reason: p.missing ? "No valid sample" : p.excludedReason ? "Grid export limit active" : "Eligible — comparable conditions",
+    reason: p.missing ? "No valid reading" : p.excludedReason ? "Grid export limit active" : "Eligible, comparable conditions",
   })),
 };
 
@@ -277,17 +277,17 @@ const pumpBaseline: Baseline = {
 
 const evidence: Record<string, EvidenceRef[]> = {
   "INV-2007": [
-    { id: "ev-1", label: "Eligible interval — 10:00", sourceId: "SRC-SCADA", sourceRecordId: "SC-0700", observedAt: "2026-11-27T10:00:00+01:00", kind: "measurement", detail: "2.0 MW observed vs 2.4 MW expected (10-min mean)." },
-    { id: "ev-2", label: "Export-limited interval — 10:20", sourceId: "SRC-SCADA", sourceRecordId: "SC-0720", observedAt: "2026-11-27T10:20:00+01:00", kind: "measurement", detail: "Excluded from loss: grid export limit active." },
-    { id: "ev-3", label: "Missing sample — 10:40", sourceId: "SRC-SCADA", sourceRecordId: null, observedAt: "2026-11-27T10:40:00+01:00", kind: "measurement", detail: "No valid SCADA sample; interval shown as a gap." },
-    { id: "ev-4", label: "Inspection record — T07", sourceId: "SRC-INSP", sourceRecordId: "INSP-T07", observedAt: "2026-11-24T09:40:00+01:00", kind: "record", detail: "Exhaust valve deposits (minor), cylinder C4. Mapped from key T07 → GEN-07." },
+    { id: "ev-1", label: "Eligible interval, 10:00", sourceId: "SRC-SCADA", sourceRecordId: "SC-0700", observedAt: "2026-11-27T10:00:00+01:00", kind: "measurement", detail: "2.0 MW observed vs 2.4 MW expected (10-min mean)." },
+    { id: "ev-2", label: "Export-limited interval, 10:20", sourceId: "SRC-SCADA", sourceRecordId: "SC-0720", observedAt: "2026-11-27T10:20:00+01:00", kind: "measurement", detail: "Excluded from loss: grid export limit active." },
+    { id: "ev-3", label: "Missing reading, 10:40", sourceId: "SRC-SCADA", sourceRecordId: null, observedAt: "2026-11-27T10:40:00+01:00", kind: "measurement", detail: "No valid SCADA reading; interval shown as a gap." },
+    { id: "ev-4", label: "Inspection record, T07", sourceId: "SRC-INSP", sourceRecordId: "INSP-T07", observedAt: "2026-11-24T09:40:00+01:00", kind: "record", detail: "Exhaust valve deposits (minor), cylinder C4. Mapped from key T07 → GEN-07." },
   ],
   "INV-2003": [
-    { id: "ev-1", label: "Partial discharge — T03", sourceId: "SRC-INSP", sourceRecordId: "EVT-T03", observedAt: "2026-11-29T14:12:00+01:00", kind: "event", detail: "Protection relay / PD sensor detection. Severity: review. Mapped from key T03 → GEN-03." },
+    { id: "ev-1", label: "Partial discharge, T03", sourceId: "SRC-INSP", sourceRecordId: "EVT-T03", observedAt: "2026-11-29T14:12:00+01:00", kind: "event", detail: "Protection relay / PD sensor detection. Severity: review. Mapped from key T03 → GEN-03." },
   ],
   "INV-1001": [
-    { id: "ev-1", label: "Flow reading — 15:00", sourceId: "SRC-HIST", sourceRecordId: "HS-07", observedAt: "2026-11-28T15:00:00+01:00", kind: "measurement", detail: "157 m³/h observed vs 180 m³/h rated duty." },
-    { id: "ev-2", label: "Flow reading — 17:00", sourceId: "SRC-HIST", sourceRecordId: "HS-09", observedAt: "2026-11-28T17:00:00+01:00", kind: "measurement", detail: "154 m³/h observed vs 180 m³/h rated duty." },
+    { id: "ev-1", label: "Flow reading, 15:00", sourceId: "SRC-HIST", sourceRecordId: "HS-07", observedAt: "2026-11-28T15:00:00+01:00", kind: "measurement", detail: "157 m³/h observed vs 180 m³/h rated duty." },
+    { id: "ev-2", label: "Flow reading, 17:00", sourceId: "SRC-HIST", sourceRecordId: "HS-09", observedAt: "2026-11-28T17:00:00+01:00", kind: "measurement", detail: "154 m³/h observed vs 180 m³/h rated duty." },
   ],
 };
 
@@ -306,16 +306,16 @@ const investigations: Investigation[] = [
   {
     id: "INV-2003",
     assetId: "GEN-03",
-    title: "Partial discharge — insulation safety review",
+    title: "Partial discharge, insulation safety review",
     category: "Electrical / safety review",
     priority: "urgent",
     openedAt: "2026-11-29T14:15:00+01:00",
     windowStart: "2026-11-29T14:00:00+01:00",
     windowEnd: "2026-11-29T14:20:00+01:00",
-    finding: "The protection relay detected partial discharge on the GEN-03 stator winding. Sensor event only — not a confirmed damage assessment.",
+    finding: "The protection relay detected partial discharge on the GEN-03 stator winding. Sensor event only, not a confirmed damage assessment.",
     signal: { tag: "partial_discharge_event", label: "Protection event", unit: "", decimals: 0, sourceId: "SRC-INSP", intervalLabel: "Event" },
     estimatedImpactEur: null,
-    impactBasis: "Safety review — not priced.",
+    impactBasis: "Safety review; not priced.",
     nextAction: "Assign inspection",
     initial: caseState("open", null, "2026-11-29T14:15:00+01:00"),
   },
@@ -347,7 +347,7 @@ const investigations: Investigation[] = [
     finding: "Boiler feed pump A holds a persistent discharge-flow shortfall against rated duty with no active trip.",
     signal: { tag: "discharge_flow", label: "Discharge flow", unit: "m³/h", decimals: 0, sourceId: "SRC-HIST", intervalLabel: "Hourly mean" },
     estimatedImpactEur: null,
-    impactBasis: "Throughput shortfall — not priced in this sample.",
+    impactBasis: "Throughput shortfall; not priced.",
     nextAction: "Assign reviewer",
     initial: caseState("open", null, "2026-11-28T16:00:00+01:00"),
   },
@@ -363,7 +363,7 @@ const investigations: Investigation[] = [
     finding: "Exhaust temperature sensor feed is stale; coverage gap flagged rather than treated as equipment loss.",
     signal: { tag: "coverage", label: "Feed coverage", unit: "%", decimals: 0, sourceId: "SRC-SCADA", intervalLabel: "10-min mean" },
     estimatedImpactEur: null,
-    impactBasis: "Coverage issue — no energy loss attributed.",
+    impactBasis: "Coverage issue; no energy loss attributed.",
     nextAction: "Check feed",
     initial: caseState("open", null, "2026-11-29T08:00:00+01:00"),
   },

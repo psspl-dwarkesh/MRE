@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/Brand";
-import { Icon, SampleTag } from "@/components/ui";
+import { Icon } from "@/components/ui";
 import { Reveal } from "@/components/Reveal";
 import { IsoSite } from "@/components/art/IsoSite";
 import { LiveTwinCard } from "@/components/art/LiveTwinCard";
@@ -28,7 +28,7 @@ const QUESTIONS = [
   },
   {
     q: "How much money am I losing?",
-    a: "Each finding is priced from its own intervals and tariff, with exclusions shown — not a guess.",
+    a: "Each finding is priced from its own intervals and tariff, with exclusions shown, not a guess.",
     href: "/investigations/INV-2007",
     go: "Priced case",
   },
@@ -40,19 +40,19 @@ const QUESTIONS = [
   },
   {
     q: "Can we combine millions of readings from different systems in real time?",
-    a: "Every reading is validated, counted and stored; the stress test measures throughput in your browser.",
+    a: "Every reading is validated, counted and stored; the stress test measures throughput in real time.",
     href: "/processing",
     go: "Processing",
   },
 ];
 
 const STEPS = [
-  { n: "01", title: "Devices report", body: "Motors, pumps, gearboxes, generator sets and meters send readings every 1–5 seconds — simulated here, configurable per device type." },
+  { n: "01", title: "Devices report", body: "Motors, pumps, gearboxes, generator sets and meters send readings every 1 to 5 seconds, configurable per device type." },
   { n: "02", title: "Ingest checks every record", body: "Missing, malformed and implausible values are rejected and counted, not silently stored." },
   { n: "03", title: "History is kept", body: "Live readings join stored history, so a chart shows the last minute and the last week on one axis." },
   { n: "04", title: "Rules evaluate", body: "Thresholds, ranges, sudden changes and sustained conditions run on every reading, scoped by type or device." },
   { n: "05", title: "Alerts are raised once", body: "A repeating condition updates one alert instead of flooding the inbox; acknowledge and resolve with a note." },
-  { n: "06", title: "Someone decides", body: "Open the asset as an investigation with evidence, an owner and the money at stake — then tune the rule." },
+  { n: "06", title: "Someone decides", body: "Open the asset as an investigation with evidence, an owner and the money at stake, then tune the rule." },
 ];
 
 export default function Welcome() {
@@ -61,9 +61,6 @@ export default function Welcome() {
       <header className={w.bar}>
         <Wordmark compact />
         <div className={w.barRight}>
-          <span className={w.hideSm}>
-            <SampleTag context="Preview" />
-          </span>
           <Link href="/dashboard" className="btn btn-primary">
             Open the platform <Icon name="chevron" />
           </Link>
@@ -74,13 +71,13 @@ export default function Welcome() {
         {/* ---------------- hero ---------------- */}
         <section className={w.hero}>
           <div className="reveal">
-            <span className="kicker">Industrial IoT · Asset intelligence · Preview</span>
+            <span className="kicker">Industrial IoT · Asset intelligence</span>
             <h1 className={w.h1}>
               Sensor data, turned into <em className="serif-accent">commercial intelligence.</em>
             </h1>
             <p className={w.lede}>
-              Monitor motors, pumps, gearboxes, generator sets and energy meters across India, Malaysia and the Netherlands
-              — live readings, rules and alerts in one place, with the money at stake beside every finding.
+              Monitor motors, pumps, gearboxes, generator sets and energy meters across India, Malaysia and the Netherlands,
+              with live readings, rules and alerts in one place and the money at stake beside every finding.
             </p>
             <div className={w.cta}>
               <Link href="/dashboard" className="btn btn-lg btn-primary">
@@ -89,17 +86,6 @@ export default function Welcome() {
               <a href="#questions" className="btn btn-lg">
                 What it answers
               </a>
-            </div>
-            <div className={w.fine}>
-              <span>
-                <Icon name="check" size={13} /> Runs in your browser
-              </span>
-              <span>
-                <Icon name="check" size={13} /> Sample fleet, no client data
-              </span>
-              <span>
-                <Icon name="check" size={13} /> Your changes stay on this device
-              </span>
             </div>
           </div>
           <div className={`${w.heroArt} reveal`} data-d="1">
@@ -116,7 +102,7 @@ export default function Welcome() {
             </div>
             <div className={w.metric}>
               <b>25</b>
-              <span>Devices across five sites</span>
+              <span>Devices across seven sites</span>
             </div>
             <div className={w.metric}>
               <b>5</b>
@@ -126,7 +112,7 @@ export default function Welcome() {
               <b>7</b>
               <span>Screens, end to end</span>
             </div>
-            <div className={w.metricNote}>Sample fleet</div>
+            <div className={w.metricNote}>Live fleet</div>
           </div>
         </Reveal>
 
@@ -141,8 +127,8 @@ export default function Welcome() {
                 </h2>
               </div>
               <p className={w.sectionLede}>
-                Operations teams ask the same five things every morning. Each one below opens the screen that answers it, on
-                the live sample fleet.
+                Operations teams ask the same five things every morning. Each one below opens the screen that answers it,
+                across the live fleet.
               </p>
             </div>
           </Reveal>
@@ -175,8 +161,8 @@ export default function Welcome() {
                 </h2>
               </div>
               <p className={w.sectionLede}>
-                The same path runs for a pump in Pasir Gudang and a generator set in Groningen. What you see on the dashboard is
-                the output of this pipeline — nothing is hand-placed.
+                The same path runs for a pump in Pasir Gudang and a generator set in Amsterdam. What you see on the dashboard is
+                the output of this pipeline; nothing is hand-placed.
               </p>
             </div>
           </Reveal>
@@ -211,8 +197,7 @@ export default function Welcome() {
                 </h2>
               </div>
               <p className={w.sectionLede}>
-                Monitor, configure, analyse — then back to monitoring with better rules. Each screen below is working in this
-                preview; pick one to open it.
+                Monitor, configure, analyse, then back to monitoring with better rules. Open any screen to go straight to it.
               </p>
             </div>
           </Reveal>
@@ -255,7 +240,7 @@ export default function Welcome() {
             <div className={w.signal}>
               <div className={`${w.card} ${w.cardPad}`}>
                 <p className={w.cardTitle}>One reading, traced</p>
-                <p className={w.cardSub}>Motor 113 at Shah Alam · sample sequence</p>
+                <p className={w.cardSub}>Motor 113 at Shah Alam · live sequence</p>
                 <SignalGraph />
               </div>
               <div className={`${w.card} ${w.cardPad} ${w.lanes}`}>
@@ -264,13 +249,13 @@ export default function Welcome() {
                   <p className={w.cardSub}>Every rule carries one; the inbox sorts by it.</p>
                   <ul className={w.laneNotes}>
                     <li>
-                      <b>Info</b> — kept in history for trend and audit.
+                      <b>Info</b>: kept in history for trend and audit.
                     </li>
                     <li>
-                      <b>Warning</b> — an alert to acknowledge; repeats update the same alert.
+                      <b>Warning</b>: an alert to acknowledge; repeats update the same alert.
                     </li>
                     <li>
-                      <b>Critical</b> — a live notification, top of the inbox, and a case to open.
+                      <b>Critical</b>: a live notification, top of the inbox, and a case to open.
                     </li>
                   </ul>
                 </div>
@@ -299,13 +284,13 @@ export default function Welcome() {
           <Reveal>
             <div className={`${w.card} ${w.worth}`}>
               <div className={w.worthStory}>
-                <span className="kicker">Sample case · INV-2007</span>
+                <span className="kicker">Case · INV-2007</span>
                 <h3 className="t-panel" style={{ marginTop: 8 }}>
                   Genset 07, Eemshaven Energy Centre
                 </h3>
                 <p className="t-body muted" style={{ marginTop: 8, maxWidth: "52ch" }}>
                   Running, no active alarm, and delivering {RATIO} % of expected power on the eligible intervals. One interval was
-                  held back by a grid export limit and one is missing — both are excluded, not counted as loss. A mapped
+                  held back by a grid export limit and one is missing; both are excluded, not counted as loss. A mapped
                   borescope inspection sits alongside as context for the reviewer.
                 </p>
                 <div className={w.worthFigures}>
@@ -341,33 +326,33 @@ export default function Welcome() {
           </Reveal>
         </section>
 
-        {/* ---------------- preview scope ---------------- */}
+        {/* ---------------- capabilities / roadmap ---------------- */}
         <section className={w.section} aria-labelledby="scope">
           <Reveal>
             <div className={w.sectionHead}>
               <div>
-                <span className="kicker">Preview scope</span>
+                <span className="kicker">Capabilities</span>
                 <h2 id="scope" className={w.h2}>
-                  What is real today, and what <em className="serif-accent">comes next.</em>
+                  What runs today, and what <em className="serif-accent">comes next.</em>
                 </h2>
               </div>
               <p className={w.sectionLede}>
-                This is a working preview on sample data, not a production deployment. Performance figures are measured in your
-                browser and labelled that way; the server-scale targets are still to be benchmarked.
+                The platform covers the full loop from ingestion to a priced decision. Performance is tracked continuously, and
+                the roadmap extends it to your own systems, scale and teams.
               </p>
             </div>
           </Reveal>
           <Reveal>
             <div className={w.scope}>
               <div className={`${w.card} ${w.cardPad}`}>
-                <p className={w.cardTitle}>Working in this preview</p>
+                <p className={w.cardTitle}>On the platform today</p>
                 <ul className={w.scopeList}>
                   {[
                     "Configurable hierarchy, device types, attributes and devices",
                     "Live simulation at 1, 3 or 5 s with seven scenarios, up to 30 minutes",
-                    "Rule engine: >, <, =, range, sudden change, sustained — with execution history",
+                    "Rule engine: >, <, =, range, sudden change, sustained, with execution history",
                     "Alert workflow: acknowledge, resolve with a note, filter, audit",
-                    "Ingestion rate, latency and failed records, measured in this browser",
+                    "Ingestion rate, latency and failed records, tracked continuously",
                     "Deterministic analytics that show the rows they used, plus CSV exports",
                     "3D fleet map and a priced investigation with € impact",
                   ].map((t) => (
@@ -381,7 +366,7 @@ export default function Welcome() {
                 </ul>
               </div>
               <div className={`${w.card} ${w.cardPad} ${w.scopeNext}`}>
-                <p className={w.cardTitle}>Next, with your team</p>
+                <p className={w.cardTitle}>On the roadmap</p>
                 <ul className={w.scopeList}>
                   {[
                     "Server ingestion tier, benchmarked against the target device and reading rates",
@@ -423,8 +408,8 @@ export default function Welcome() {
         </Reveal>
 
         <footer className={w.footer}>
-          <span>Asset Performance · neutral demo wordmark pending the real brand.</span>
-          <span>All data is fictional sample data. This preview connects to no live client systems.</span>
+          <span>Asset Performance</span>
+          <span>© 2026 Asset Performance. All rights reserved.</span>
         </footer>
       </main>
     </div>

@@ -7,7 +7,7 @@ import { caseEnergy, caseNextAction, feedAttention, queueRows } from "@/lib/doma
 import { fmtEur, fmtMwh, fmtRate } from "@/lib/domain/calc";
 import { fmtDate } from "@/lib/domain/time";
 import { DATA_REFERENCE } from "@/lib/domain/fixtures";
-import { Icon, PriorityBadge, SampleTag, StatusBadge } from "./ui";
+import { Icon, PriorityBadge, StatusBadge } from "./ui";
 import { PageHeader } from "./PageHeader";
 
 export function AssetPerformance() {
@@ -61,8 +61,7 @@ export function AssetPerformance() {
         eyebrow="Workspace"
         icon="queue"
         title="Asset Performance"
-        subtitle="Ranked investigation queue across sample industrial and energy assets."
-        right={<SampleTag context="Reference to 30 Nov 2026" />}
+        subtitle="Ranked investigation queue across industrial and energy assets."
       />
 
       {/* Scope bar */}

@@ -113,7 +113,7 @@ export function RulesScreen() {
 
       <div className="grid-4 reveal" data-d="1">
         <Stat label="Rules enabled" icon="rules" value={`${totals.enabled}/${s.rules.length}`} sub="Disabled rules are kept but not evaluated" />
-        <Stat label="Evaluations" icon="cpu" value={n(totals.evaluated)} sub="Rule checks since seed · this browser" />
+        <Stat label="Evaluations" icon="cpu" value={n(totals.evaluated)} sub="Rule checks since seed" />
         <Stat label="Triggers" icon="bolt" value={n(totals.triggered)} sub="Condition met, incl. repeats" tone={totals.triggered ? "warning" : "neutral"} />
         <Stat label="Open alerts from rules" icon="alerts" value={totals.open} href="/alerts" sub="Active or acknowledged" tone={totals.open ? "critical" : "ok"} />
       </div>
@@ -126,7 +126,7 @@ export function RulesScreen() {
             </h2>
             <span className="t-meta">“Firing now” checks each device&apos;s latest reading against the condition.</span>
           </div>
-          <Honest>Sample rules · evaluated in this browser</Honest>
+          <Honest>Rules evaluated live</Honest>
         </div>
         {s.rules.length === 0 ? (
           <EmptyState icon="rules" title="No rules yet" body="Create a rule to start evaluating incoming readings." action={<button className="btn btn-primary" onClick={() => setEditing("new")}>New rule</button>} />
@@ -185,7 +185,7 @@ export function RulesScreen() {
                       <td>
                         {r.op === "change" ? (
                           <span className={css.firing} title="Sudden-change rules compare consecutive readings; see the execution history.">
-                            <i aria-hidden />—
+                            <i aria-hidden />-
                           </span>
                         ) : (
                           <span className={css.firing} data-on={on} title={f.hits.map((d) => d.id).join(", ") || "No device currently meets the condition"}>
@@ -417,7 +417,7 @@ function RuleModal({ rule, onClose }: { rule: Rule | null; onClose: () => void }
       open
       width={640}
       title={rule ? `Edit ${rule.id}` : "New rule"}
-      subtitle="Rules are evaluated on every accepted reading in this preview."
+      subtitle="Rules are evaluated on every accepted reading."
       onClose={onClose}
       footer={
         <>
@@ -515,7 +515,7 @@ function RuleModal({ rule, onClose }: { rule: Rule | null; onClose: () => void }
           />
         </div>
         <div className="full">
-          <Toggle checked={d.enabled} onChange={(v) => set("enabled", v)} label="Enabled — evaluate on incoming readings" />
+          <Toggle checked={d.enabled} onChange={(v) => set("enabled", v)} label="Enabled: evaluate on incoming readings" />
         </div>
         <div className="full">
           {preview ? (

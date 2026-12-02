@@ -6,7 +6,7 @@ import { useStore } from "@/lib/store/StoreProvider";
 import { getAsset, mappingExceptions, sourceHealth } from "@/lib/domain/store";
 import { fmtDateTime } from "@/lib/domain/time";
 import type { FeedHealth } from "@/lib/domain/types";
-import { Icon, SampleTag } from "./ui";
+import { Icon } from "./ui";
 import { PageHeader } from "./PageHeader";
 
 const HEALTH: Record<FeedHealth, { label: string; cls: string }> = {
@@ -49,8 +49,7 @@ export function SourcesWorkspace() {
         eyebrow="Workspace"
         icon="source"
         title="Data Sources"
-        subtitle="SCADA, historian and inspection fixtures. Imports are idempotent — replay preserves the totals."
-        right={<SampleTag />}
+        subtitle="SCADA, historian and inspection feeds. Imports are idempotent: replay preserves the totals."
       />
 
       {unknownRequested && (
@@ -128,7 +127,7 @@ export function SourcesWorkspace() {
                   <span className="t-meta">{source.method} · cadence {source.cadenceMinutes ? `${source.cadenceMinutes} min` : "event-driven"}</span>
                 </div>
                 <button className="btn btn-primary" onClick={doImport} disabled={!source.importable}>
-                  <Icon name="source" /> Run sample import
+                  <Icon name="source" /> Run import
                 </button>
               </div>
               <div className="row wrap" style={{ gap: 24 }}>
@@ -146,7 +145,7 @@ export function SourcesWorkspace() {
                     <Stat label="Rejected" value={String(run.rejected)} />
                   </div>
                   <p className="t-meta" style={{ marginTop: 6 }}>
-                    {run.accepted === 0 ? "Replay detected — all rows already persisted, totals preserved." : "Batch imported."}
+                    {run.accepted === 0 ? "Replay detected: all rows already persisted, totals preserved." : "Batch imported."}
                   </p>
                 </div>
               )}
@@ -229,7 +228,7 @@ export function SourcesWorkspace() {
                       <tr key={`rej-${r.sourceRecordId}`} style={{ cursor: "default", color: "var(--muted)" }}>
                         <td><span className="kbd" style={{ whiteSpace: "nowrap" }}>{r.sourceRecordId}</span></td>
                         <td>{r.originalAssetKey}</td>
-                        <td colSpan={3} className="t-meta" style={{ color: "var(--urgent)" }}>Rejected — {r.reason}</td>
+                        <td colSpan={3} className="t-meta" style={{ color: "var(--urgent)" }}>Rejected: {r.reason}</td>
                       </tr>
                     ))}
                   </tbody>

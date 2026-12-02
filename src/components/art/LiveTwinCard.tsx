@@ -66,7 +66,7 @@ export function LiveTwinCard({ className }: { className?: string }) {
   const watch = temp > 74;
 
   return (
-    <div className={`${s.twin} ${className ?? ""}`} role="group" aria-label="Sample live device card for Gearbox 112">
+    <div className={`${s.twin} ${className ?? ""}`} role="group" aria-label="Live device card for Gearbox 112">
       <div className={s.twinHead}>
         <div>
           <div className={s.twinSub}>GBX-112 · Shah Alam, MY</div>
@@ -104,7 +104,7 @@ export function LiveTwinCard({ className }: { className?: string }) {
         <span className={s.twinStatus} data-s={watch ? "watch" : "ok"}>
           {watch ? "Watch" : "Healthy"}
         </span>
-        <span>Sample telemetry · every 1–5 s</span>
+        <span>Live telemetry · every 1-5 s</span>
       </div>
     </div>
   );

@@ -242,7 +242,7 @@ function Registry({ initialLoc }: { initialLoc: string | null }) {
         </div>
       )}
       <p className="t-meta" style={{ padding: "10px 16px" }}>
-        {rows.length} of {s.devices.length} devices · registrations, moves and deletions are stored in this browser only.
+        {rows.length} of {s.devices.length} devices · registrations, moves and deletions are saved automatically.
       </p>
       {registering && (
         <RegisterModal
@@ -583,7 +583,7 @@ export function DeleteDeviceModal({ device, onClose, onDeleted }: { device: Devi
               ? "Its open alert is closed automatically and kept in the alert history."
               : `Its ${openAlerts} open alerts are closed automatically and kept in the alert history.`}
         </p>
-        <p className="t-meta">Changes are stored in this browser only. Reset demo restores the sample fleet.</p>
+        <p className="t-meta">Changes you make here are saved automatically.</p>
       </div>
     </Modal>
   );
@@ -954,7 +954,7 @@ function Hierarchy({ initial }: { initial: string | null }) {
         open={!!edit}
         onClose={closeEdit}
         title={edit?.mode === "add" ? (edit.parentId ? `Add under ${s.entities.find((e) => e.id === edit.parentId)?.name}` : "Add root entity") : "Rename entity"}
-        subtitle="Levels are labels you choose — the hierarchy has no fixed depth."
+        subtitle="Levels are labels you choose: the hierarchy has no fixed depth."
         footer={
           <>
             <button className="btn" onClick={closeEdit}>
@@ -1018,7 +1018,7 @@ function Hierarchy({ initial }: { initial: string | null }) {
       >
         <div className="stack-3">
           <p className="t-body">It has no child entities and no devices, so nothing else changes. Dashboards and filters stop listing it.</p>
-          <p className="t-meta">Changes are stored in this browser only. Reset demo restores the sample hierarchy.</p>
+          <p className="t-meta">Changes you make here are saved automatically.</p>
         </div>
       </Modal>
       {moving && (
@@ -1167,7 +1167,7 @@ function Types() {
     <div style={{ padding: 16 }} className="stack-4">
       <div className="spread wrap">
         <p className="t-meta" style={{ maxWidth: "70ch" }}>
-          Device types are the master for every device: attributes, units, operating ranges and simulation defaults. Adding a type needs no code change — register devices against it straight away.
+          Device types are the master for every device: attributes, units, operating ranges and simulation defaults. Adding a type needs no code change: register devices against it straight away.
         </p>
         <button className="btn btn-sm btn-primary" onClick={() => open({ name: "", icon: "generic", description: "", attributes: [blankAttr()] })}>
           <Icon name="plus" size={14} /> New device type

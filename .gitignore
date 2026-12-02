@@ -23,3 +23,6 @@ qa/
 # Internal build specs and research-bearing design docs — keep out of the public repo
 # (still present locally; mirrors .vercelignore). Remove this line to publish them.
 docs/
+
+.vercel
+.env*

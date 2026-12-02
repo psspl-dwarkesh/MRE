@@ -119,7 +119,8 @@ const HEALTH_LABEL: Record<Health, string> = { healthy: "Healthy", warning: "War
 const HCOLOR: Record<Health, string> = { healthy: "#1f7a4d", warning: "#9a5b00", critical: "#b42318", offline: "#6b7a84" };
 const PRESSED = { borderColor: "var(--action)", color: "var(--action)" } as const;
 
-const GLOBE = { center: [88, 22] as [number, number], zoom: 1.7, pitch: 0, bearing: 0 };
+// Open framed on the Netherlands / Amsterdam, the operations home base.
+const GLOBE = { center: [6, 50] as [number, number], zoom: 3.4, pitch: 0, bearing: 0 };
 
 function cameraAt(lng: number | undefined, lat: number | undefined, isSite: boolean) {
   if (lng == null || lat == null) return GLOBE;
@@ -552,7 +553,7 @@ function MapFallback({ devices, health, sites, height }: { devices: Device[]; he
 
   return (
     <div className="fleet-map panel-night" style={{ ...(height ? { height } : null), background: "linear-gradient(160deg,#13303b,#0d1f28)" }}>
-      <svg ref={svgRef} viewBox={`0 0 ${FW} ${FH}`} style={{ width: "100%", height: "100%" }} role="img" aria-label="Illustrated fleet map (3D map unavailable in this browser)">
+      <svg ref={svgRef} viewBox={`0 0 ${FW} ${FH}`} style={{ width: "100%", height: "100%" }} role="img" aria-label="Illustrated fleet map">
         {LAND_DOTS.map(([cx, cy], i) => (
           <circle key={i} cx={cx} cy={cy} r={1.6 * Math.sqrt(k)} fill="#3f6b78" />
         ))}
@@ -571,7 +572,7 @@ function MapFallback({ devices, health, sites, height }: { devices: Device[]; he
         ))}
       </svg>
       <div className="map-overlay t-meta" style={{ left: 12, bottom: 12, padding: "6px 10px", maxWidth: "calc(100% - 24px)", background: "rgba(13, 31, 40, 0.86)", borderColor: "rgba(255, 255, 255, 0.12)", color: "#c9d8dc" }}>
-        3D map unavailable here — showing {devices.length} {devices.length === 1 ? "device" : "devices"} by site. {critical} critical.
+        Showing {devices.length} {devices.length === 1 ? "device" : "devices"} by site. {critical} critical.
       </div>
     </div>
   );

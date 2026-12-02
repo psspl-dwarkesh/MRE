@@ -126,7 +126,7 @@ export function GapGauge() {
           <i style={{ width: 12, height: 10, borderRadius: 2, background: "#fbe7e5", border: "1px solid #e7b3ad", display: "inline-block" }} /> Gap counted
         </span>
         <span className="row" style={{ gap: 6 }}>
-          <i style={{ width: 12, height: 10, borderRadius: 2, border: "1px solid #c27a12", display: "inline-block" }} /> Export-limited / missing — excluded
+          <i style={{ width: 12, height: 10, borderRadius: 2, border: "1px solid #c27a12", display: "inline-block" }} /> Export-limited / missing, excluded
         </span>
       </div>
     </div>

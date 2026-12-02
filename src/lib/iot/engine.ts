@@ -446,7 +446,7 @@ export class IotEngine {
         severity: rule.severity,
         value: v,
         threshold,
-        message: `${device.name} — ${rule.name.charAt(0).toLowerCase()}${rule.name.slice(1)}`,
+        message: `${device.name}: ${rule.name.charAt(0).toLowerCase()}${rule.name.slice(1)}`,
         t,
         lastT: t,
         occurrences: 1,

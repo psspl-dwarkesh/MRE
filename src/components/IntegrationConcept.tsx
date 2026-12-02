@@ -11,7 +11,7 @@ export function IntegrationConcept() {
       {/* Portfolio → Site → Asset → Investigation */}
       <nav aria-label="Breadcrumb" className="row wrap t-meta" style={{ gap: 6 }}>
         <span>Portfolio</span><Icon name="chevron" size={12} />
-        <span>Eemshaven Energy Centre (sample)</span><Icon name="chevron" size={12} />
+        <span>Eemshaven Energy Centre</span><Icon name="chevron" size={12} />
         <span>GEN-07</span><Icon name="chevron" size={12} />
         <strong style={{ color: "var(--ink)" }}>Cross-source investigation · concept</strong>
       </nav>
@@ -22,7 +22,7 @@ export function IntegrationConcept() {
           This is how the platform turns two differently formatted sources into one priced decision. A SCADA performance
           finding and a separately sourced inspection record are mapped to the same asset; the case shows what the evidence
           supports, what it is worth, and returns a decision a reviewer can accept. The same component can sit on top of any
-          asset class that reports telemetry — the host-system handoff stays a preview or export until a destination is agreed.
+          asset class that reports telemetry. The host-system handoff stays an export until a destination is agreed.
         </p>
         <div className="row wrap" style={{ gap: 12, marginTop: 12 }}>
           <span className="pill"><Icon name="pulse" size={13} /> SCADA performance finding</span>
@@ -36,7 +36,7 @@ export function IntegrationConcept() {
       <div className="panel panel-pad spread wrap" style={{ gap: 12 }}>
         <div className="col" style={{ gap: 4 }}>
           <strong>Host-system handoff</strong>
-          <span className="t-meta">Delivered as a side panel, API response or report — the least intrusive form your team can use.</span>
+          <span className="t-meta">Delivered as a side panel, API response or report, the least intrusive form your team can use.</span>
         </div>
         <Link href="/sources?source=SRC-INSP" className="btn">
           <Icon name="external" /> Inspect the mapped sources

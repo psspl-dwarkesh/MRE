@@ -10,11 +10,11 @@ import "./platform.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Asset Performance — industrial IoT asset intelligence preview",
+    default: "Asset Performance",
     template: "%s · Asset Performance",
   },
   description:
-    "A configurable industrial IoT monitoring preview — devices, live simulation, rules, alerts, analytics — with priced investigations. Sample data only.",
+    "Industrial IoT asset intelligence for monitoring fleets: devices, live telemetry, rules, alerts, and analytics, with priced investigations.",
   robots: { index: false, follow: false },
 };
 

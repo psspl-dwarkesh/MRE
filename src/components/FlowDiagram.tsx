@@ -3,9 +3,9 @@ import { Icon } from "./ui";
 const STAGES = [
   { step: "01", icon: "source", title: "Two sources", body: "SCADA 10-min telemetry and a separately formatted borescope inspection file arrive in different shapes." },
   { step: "02", icon: "finding", title: "Map to one asset", body: "Approve the mapping key T07 → GEN-07. A candidate stays pending until a reviewer accepts it." },
-  { step: "03", icon: "queue", title: "Build the case", body: "Actual vs a versioned baseline, with grid-export-limit and missing samples excluded — not counted as loss." },
+  { step: "03", icon: "queue", title: "Build the case", body: "Actual vs a versioned baseline, with grid-export-limit and missing samples excluded, not counted as loss." },
   { step: "04", icon: "report", title: "Explain & price", body: "Six eligible intervals: a 0.4 MWh gap, €30 at €75/MWh. Every number traces to a source row." },
-  { step: "05", icon: "download", title: "Return the case", body: "Export inputs, exclusions and reviewer state — a handoff the operator accepts without rekeying." },
+  { step: "05", icon: "download", title: "Return the case", body: "Export inputs, exclusions and reviewer state: a handoff the operator accepts without rekeying." },
 ];
 
 function Arrow() {

@@ -122,7 +122,7 @@ export function DeviceScreen({ id }: { id: string }) {
         <EmptyState
           icon="devices"
           title={`Device ${id} is not registered`}
-          body="It may have been removed in this browser, or the link is mistyped."
+          body="It may have been removed, or the link is mistyped."
           action={
             <Link className="btn btn-sm" href="/devices">
               Back to registry
@@ -398,7 +398,7 @@ function ChartPanel({ deviceId, attr, view, setView, rules }: { deviceId: string
           <h2 id="chart-h" className="t-panel">
             {attr.name} <span className="t-meta">({attr.unit})</span>
           </h2>
-          <span className="t-meta">{range ? `${range.label} · sample history joined to the ingested readings, ${stepLabel(range.step)} averages` : "Live buffer · last few minutes of ingested readings"}</span>
+          <span className="t-meta">{range ? `${range.label} · history joined to the ingested readings, ${stepLabel(range.step)} averages` : "Live buffer · last few minutes of ingested readings"}</span>
         </div>
         <div className="row wrap" style={{ gap: 8 }}>
           <Segmented

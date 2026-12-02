@@ -80,11 +80,11 @@ export function buildExplanation(state: DemoState, invId: string): Explanation |
   const missing = series.filter((p) => p.missing);
   for (const p of curtailed) {
     const id = cite({ label: `Excluded interval ${fmtDateTime(p.t)}`, observedAt: p.t, sourceId: inv.signal.sourceId, sourceRecordId: p.sourceRecordId });
-    need.push({ text: `${p.excludedReason} at ${fmtDateTime(p.t)} — excluded from the loss so it is not counted as equipment loss.`, cites: [id] });
+    need.push({ text: `${p.excludedReason} at ${fmtDateTime(p.t)}: excluded from the loss so it is not counted as equipment loss.`, cites: [id] });
   }
   for (const p of missing) {
-    const id = cite({ label: `Missing sample ${fmtDateTime(p.t)}`, observedAt: p.t, sourceId: inv.signal.sourceId, sourceRecordId: null });
-    need.push({ text: `No valid sample at ${fmtDateTime(p.t)} — shown as a coverage gap, not a loss.`, cites: [id] });
+    const id = cite({ label: `Missing reading ${fmtDateTime(p.t)}`, observedAt: p.t, sourceId: inv.signal.sourceId, sourceRecordId: null });
+    need.push({ text: `No valid reading at ${fmtDateTime(p.t)}, shown as a coverage gap, not a loss.`, cites: [id] });
   }
   need.push({
     text: energy?.hasBaseline
@@ -96,7 +96,7 @@ export function buildExplanation(state: DemoState, invId: string): Explanation |
   for (const ref of attached) {
     const src = getSource(state, ref.sourceId);
     const id = cite({ label: ref.label, observedAt: ref.observedAt, sourceId: ref.sourceId, sourceRecordId: ref.sourceRecordId });
-    evidenceLines.push({ text: `${ref.label} · ${src?.name ?? ref.sourceId} — ${ref.detail}`, cites: [id] });
+    evidenceLines.push({ text: `${ref.label} · ${src?.name ?? ref.sourceId}: ${ref.detail}`, cites: [id] });
   }
   if (detached.length) {
     for (const ref of detached) {
@@ -131,7 +131,7 @@ export function buildHandoff(state: DemoState, invId: string): string {
   const baseline = state.data.baselines[invId];
 
   const lines = [
-    `Draft handoff — ${asset?.name ?? inv.assetId} · ${inv.title}`,
+    `Draft handoff · ${asset?.name ?? inv.assetId} · ${inv.title}`,
     `Status: ${cs.status.replace("_", " ")} · Owner: ${cs.owner ?? "unassigned"}`,
     `Window: ${fmtDateTimeRange(inv.windowStart, inv.windowEnd)} (${inv.signal.intervalLabel})`,
   ];
@@ -142,7 +142,7 @@ export function buildHandoff(state: DemoState, invId: string): string {
       `Baseline: ${baseline?.revision}. Excluded: ${energy.excludedCount} export-limited, ${energy.missingCount} missing.`,
     );
   } else {
-    lines.push(`No baseline available — reported as an observation, not a priced loss.`);
+    lines.push(`No baseline available, reported as an observation, not a priced loss.`);
   }
   lines.push(`Evidence: ${attached.map((e) => e.label).join("; ") || "none attached"}.`);
   lines.push(`Assumptions: energy from eligible intervals only; tariff is a scenario input; inspection adds context and still needs engineer review.`);

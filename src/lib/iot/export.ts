@@ -20,7 +20,7 @@ export function cell(value: Cell): string {
 
 export function toCsv(header: string[], rows: Cell[][], title?: string): string {
   const lines: string[] = [];
-  if (title) lines.push(cell(`# ${title} — sample data`));
+  if (title) lines.push(cell(`# ${title}`));
   lines.push(header.map(cell).join(","));
   for (const r of rows) lines.push(r.map(cell).join(","));
   return lines.join("\r\n") + "\r\n";

@@ -125,7 +125,7 @@ export function SignalGraph() {
         </dl>
         <div className={s.eventCard} role="note">
           <strong>Warning · AL-1041</strong>
-          86.4 °C on Motor 113. The 7-day trend is rising about 3 °C a day — open it as a case and assign an owner.
+          86.4 °C on Motor 113. The 7-day trend is rising about 3 °C a day. Open it as a case and assign an owner.
         </div>
       </div>
     </div>

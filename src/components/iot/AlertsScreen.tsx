@@ -182,7 +182,7 @@ export function AlertsScreen() {
       out.push({ id: root.id, label: root.name });
       const under = descendantIds(s.entities, root.id);
       for (const e of s.entities) {
-        if (e.id !== root.id && under.has(e.id) && (e.level === "Site" || e.id === f.location)) out.push({ id: e.id, label: `— ${e.name}` });
+        if (e.id !== root.id && under.has(e.id) && (e.level === "Site" || e.id === f.location)) out.push({ id: e.id, label: `- ${e.name}` });
       }
     }
     return out;
@@ -441,7 +441,7 @@ export function AlertsScreen() {
           <span className="t-meta">
             Showing {filtered.length} of {s.alerts.length} alerts
           </span>
-          <Honest>Sample data · alert state stored in this browser</Honest>
+          <Honest>Alert state saved automatically</Honest>
         </div>
       </section>
 
@@ -551,7 +551,7 @@ function AlertDetail({ id, reviewer, onReviewer, onClose, onResolve }: { id: str
     return (
       <Modal open title="Alert not found" onClose={onClose}>
         <p className="t-body">
-          {id} is not in this browser&apos;s alert history. It may have been cleared by <strong>Reset demo</strong>.
+          {id} is not in the current alert history. It may have been cleared or resolved.
         </p>
       </Modal>
     );
@@ -678,7 +678,7 @@ function AlertDetail({ id, reviewer, onReviewer, onClose, onResolve }: { id: str
           <div className="panel" style={{ padding: "10px 12px 4px" }}>
             <div className="spread" style={{ marginBottom: 4 }}>
               <span className="t-meta" style={{ fontWeight: 600 }}>
-                {def?.name ?? a.attr} — last hour
+                {def?.name ?? a.attr} · last hour
               </span>
               <span className="t-meta">Deterministic history + live buffer</span>
             </div>
@@ -692,13 +692,13 @@ function AlertDetail({ id, reviewer, onReviewer, onClose, onResolve }: { id: str
           </h3>
           <ol className={css.timeline}>
             <li data-kind="opened">
-              <strong>Alert opened</strong> — {fmtVal(logs.find((l) => l.kind === "opened")?.value ?? a.value, def?.decimals ?? 1)} {def?.unit} breached {a.threshold}
+              <strong>Alert opened</strong>: {fmtVal(logs.find((l) => l.kind === "opened")?.value ?? a.value, def?.decimals ?? 1)} {def?.unit} breached {a.threshold}
               <span className="when">{fmtClock(a.t)}</span>
             </li>
             {a.occurrences > 1 && (
               <li data-kind="repeat">
                 <strong>Repeated {a.occurrences - 1} time{a.occurrences === 2 ? "" : "s"}</strong>
-                {repeats.length > 0 ? ` (${repeats.length} logged)` : ""} — folded into this alert
+                {repeats.length > 0 ? ` (${repeats.length} logged)` : ""}, folded into this alert
                 <span className="when">Last hit {fmtClock(a.lastT)} · {relTime(a.lastT, s.now)}</span>
               </li>
             )}
@@ -711,7 +711,7 @@ function AlertDetail({ id, reviewer, onReviewer, onClose, onResolve }: { id: str
             {a.resolvedAt ? (
               <li data-kind="resolved">
                 <strong>Resolved</strong> by {a.resolvedBy}
-                {a.note ? ` — “${a.note}”` : ""}
+                {a.note ? `: “${a.note}”` : ""}
                 <span className="when">{fmtClock(a.resolvedAt)}</span>
               </li>
             ) : (

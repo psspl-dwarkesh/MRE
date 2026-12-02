@@ -87,7 +87,7 @@ describe("assistant scope", () => {
   it("scopes health, energy and temperature to a named location", () => {
     const health = ask("What is the health of Malaysia?", s);
     expect(health.intent).toBe("health_summary");
-    expect(health.title).toBe("Health summary — Malaysia");
+    expect(health.title).toBe("Health summary · Malaysia");
     expect(text(health)).toMatch(/^8 devices in Malaysia/);
     expect(health.links[0].href).toBe("/dashboard?entity=MY");
 
@@ -106,7 +106,7 @@ describe("assistant scope", () => {
     expect(text(fleet)).toContain(consuming === listed ? `across ${listed} sites` : `at ${consuming} of ${listed} sites`);
 
     const nl = ask("energy in Netherlands", s);
-    expect(nl.title).toBe("Energy in the Netherlands — last 24 hours");
+    expect(nl.title).toBe("Energy in the Netherlands · last 24 hours");
     expect(new Set(col(nl, "Country"))).toEqual(new Set(["Netherlands"]));
     expect(text(nl)).toMatch(/Generator sets in the Netherlands produced about [\d,]+ MWh/);
 

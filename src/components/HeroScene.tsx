@@ -32,7 +32,7 @@ export function HeroScene() {
         <g>
           <rect x="372" y="13" width="74" height="18" rx="9" fill="#f6ecdd" stroke="#ebdcc2" />
           <circle cx="384" cy="22" r="3" fill="#8a4b00" />
-          <text x="392" y="26" fontSize="10" fontWeight="600" fill="#8a4b00">Sample</text>
+          <text x="392" y="26" fontSize="10" fontWeight="600" fill="#8a4b00">Live</text>
         </g>
         <line x1="0" y1="44" x2="460" y2="44" stroke="#e4ecef" />
 

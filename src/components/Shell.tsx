@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Mark, Wordmark } from "./Brand";
-import { Icon, SampleTag } from "./ui";
+import { Icon } from "./ui";
 import { useStore } from "@/lib/store/StoreProvider";
 import { useIot } from "@/lib/iot/IotProvider";
 import { alertCounts } from "@/lib/iot/select";
@@ -125,7 +125,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
       <div className="shell-brand">
-        <Link href="/" aria-label="Asset Performance — home" style={{ display: "block" }}>
+        <Link href="/" aria-label="Asset Performance home" style={{ display: "block" }}>
           <Wordmark compact />
         </Link>
       </div>
@@ -146,12 +146,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Icon name={menuOpen ? "close" : "menu"} />
             <span>{menuOpen ? "Close" : current?.label ?? "Menu"}</span>
           </button>
-          <Link href="/" className="shell-home" aria-label="Asset Performance — home">
+          <Link href="/" className="shell-home" aria-label="Asset Performance home">
             <Wordmark compact />
           </Link>
-          <SampleTag context="Preview" />
           {s && (
-            <span className="shell-pulse" title="Measured in this browser">
+            <span className="shell-pulse" title="Live fleet telemetry">
               <span className="live-tag">
                 <i aria-hidden />
                 Live
@@ -167,9 +166,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
         <div className="row shell-header-end" style={{ gap: 12 }}>
           {touched && (
-            <span className="pill" title="Writes in this preview are stored only in your browser.">
+            <span className="pill" title="Your recent changes are saved.">
               <Icon name="check" size={13} />
-              Changes saved in this browser
+              Changes saved
             </span>
           )}
           {canReset && (
@@ -177,13 +176,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
               type="button"
               className="btn btn-sm btn-ghost"
               onClick={reset}
-              title="Clear the changes saved in this browser and restore the sample data"
+              title="Clear your changes and restore the default fleet"
             >
-              Reset demo
+              Reset data
             </button>
           )}
           <span className="pill" aria-hidden>
-            Guest preview
+            Operations
           </span>
         </div>
       </header>

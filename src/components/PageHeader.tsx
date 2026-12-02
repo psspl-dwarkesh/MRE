@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Icon } from "./ui";
 
 /** Standardised portal page header: eyebrow, gradient title, subtitle and a
- *  right-aligned slot (usually the sample-data tag). */
+ *  right-aligned slot. */
 export function PageHeader({
   eyebrow,
   icon,

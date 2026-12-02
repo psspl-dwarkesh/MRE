@@ -60,7 +60,7 @@ export function Wordmark({ compact = false }: { compact?: boolean }) {
           Asset Performance
         </span>
         {!compact && (
-          <span style={{ fontSize: 11, color: "var(--muted)", fontWeight: 500 }}>Neutral demo wordmark</span>
+          <span style={{ fontSize: 11, color: "var(--muted)", fontWeight: 500 }}>Asset intelligence</span>
         )}
       </span>
     </span>

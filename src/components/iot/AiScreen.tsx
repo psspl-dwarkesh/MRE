@@ -126,7 +126,7 @@ export function AiScreen() {
                 type="text"
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder="Ask about devices, alerts, energy or trends — e.g. “Which devices show signs of degradation?”"
+                placeholder="Ask about devices, alerts, energy or trends, e.g. “Which devices show signs of degradation?”"
                 autoComplete="off"
               />
               <button className="btn btn-primary" type="submit" disabled={!draft.trim()} aria-label="Ask">
@@ -451,7 +451,7 @@ function ReportsPanel() {
             <select value={deviceId} onChange={(e) => setDeviceId(e.target.value)}>
               {s.devices.map((d) => (
                 <option key={d.id} value={d.id}>
-                  {d.id} — {d.name}
+                  {d.id} · {d.name}
                 </option>
               ))}
             </select>

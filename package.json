@@ -12,6 +12,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "db:check": "node --experimental-strip-types scripts/db-check.ts",
+    "db:schema": "node --experimental-strip-types scripts/db-seed.ts",
+    "db:seed": "node --experimental-strip-types scripts/db-seed.ts",
     "e2e": "playwright test",
     "check": "npm run typecheck && npm run lint && npm run test && npm run db:check"
   },
@@ -21,6 +23,7 @@
     "@fontsource/instrument-serif": "5.3.0",
     "maplibre-gl": "5.24.1",
     "next": "16.4.6",
+    "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -29,6 +32,7 @@
     "@electric-sql/pglite": "0.6.1",
     "@playwright/test": "1.65.2",
     "@types/node": "^22.10.0",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "eslint": "^9.39.0",

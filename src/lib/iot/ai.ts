@@ -314,7 +314,7 @@ function energyByLocation(s: IotState, now: number, scope: Scope | null): AiAnsw
   if (!summary.length) summary.push(`No consumption or generation was recorded${where} in the last 24 hours.`);
   return {
     intent: "energy_by_location",
-    title: scope ? `Energy ${scope.where} — last 24 hours` : "Energy consumption by location — last 24 hours",
+    title: scope ? `Energy ${scope.where} · last 24 hours` : "Energy consumption by location · last 24 hours",
     summary,
     highlights: [
       ...(total > 0 || genMwh === 0 ? [{ label: "Consumption, 24 h", value: `${kwhFmt(total)} kWh` }] : []),
@@ -355,7 +355,7 @@ function criticalAlerts(s: IotState, now: number, scope: Scope | null): AiAnswer
   const where = scope ? ` ${scope.where}` : "";
   return {
     intent: "critical_alerts_24h",
-    title: `Alerts by asset${where} — last 24 hours`,
+    title: `Alerts by asset${where} · last 24 hours`,
     summary: [
       `${plural(recent.length, "alert")}${where} ${recent.length === 1 ? "was" : "were"} raised or repeated in the last 24 hours, ${crit} of them critical.`,
       lead ? `${lead[0]} leads with ${lead[1].critical} critical and ${plural(lead[1].warning, "warning alert")} (${plural(lead[1].occ, "rule hit")}).` : "",
@@ -476,10 +476,10 @@ function compareRegions(s: IotState, now: number, regions: Entity[]): AiAnswer {
       : `${listJoin(leaders.map((x) => x.r.name))} ${leaders.length === 1 ? "has" : "have"} the highest share of healthy devices.`;
   const allRoots = regions.every((r) => r.parentId === null);
   const title = !many
-    ? `Regional performance — ${rows[0]?.r.name ?? "no location"}`
+    ? `Regional performance · ${rows[0]?.r.name ?? "no location"}`
     : rows.length > 3
-      ? `Performance comparison — ${rows.length} ${allRoots ? "regions" : "locations"}`
-      : `Performance comparison — ${rows.map((x) => x.r.name).join(" vs ")}`;
+      ? `Performance comparison · ${rows.length} ${allRoots ? "regions" : "locations"}`
+      : `Performance comparison · ${rows.map((x) => x.r.name).join(" vs ")}`;
   return {
     intent: "compare_regions",
     title,
@@ -523,7 +523,7 @@ function degradation(s: IotState, now: number, scope: Scope | null): AiAnswer {
   const where = scope ? ` ${scope.where}` : "";
   return {
     intent: "degradation",
-    title: `Devices showing signs of degradation${where} — 7-day trend`,
+    title: `Devices showing signs of degradation${where} · 7-day trend`,
     summary: hits.length
       ? [
           `${plural(hits.length, "channel")}${where} ${hits.length === 1 ? "shows" : "show"} a sustained 7-day trend in the unhealthy direction.`,
@@ -557,7 +557,7 @@ function healthSummary(s: IotState, scope: Scope | null): AiAnswer {
   const entity = scope?.entities.length === 1 ? scope.entities[0] : null;
   return {
     intent: "health_summary",
-    title: scope ? `Health summary — ${scope.label}` : "Fleet health summary",
+    title: scope ? `Health summary · ${scope.label}` : "Fleet health summary",
     summary: [
       `${plural(f.total, "device")} ${scope ? scope.where : `across ${plural(roots, "country", "countries")}`}: ${f.online} online, ${f.offline} offline${running ? `, ${running} under simulation` : ""}.`,
       `${f.healthy} healthy, ${f.warning} warning and ${f.critical} critical. ${plural(c.open, "alert")} ${c.open === 1 ? "is" : "are"} open (${c.critical} critical), ${c.acknowledged} of them acknowledged.`,
@@ -594,8 +594,8 @@ function financial(s: IotState): AiAnswer {
     intent: "financial",
     title: "Where underperformance is costing money",
     summary: [
-      "Genset 07 at Eemshaven Energy Centre has delivered below its expected output for the load demand for ten days while running normally — the pattern that does not raise an equipment fault.",
-      "The investigation case reconciles SCADA output with an inspection record: on the sample window, 0.4 MWh of eligible lost energy is worth €30 at €75/MWh, with export-limited and missing intervals excluded.",
+      "Genset 07 at Eemshaven Energy Centre has delivered below its expected output for the load demand for ten days while running normally. This is the pattern that does not raise an equipment fault.",
+      "The investigation case reconciles SCADA output with an inspection record: on the measured window, 0.4 MWh of eligible lost energy is worth €30 at €75/MWh, with export-limited and missing intervals excluded.",
       "The case export carries every interval and exclusion so the figure can be checked.",
     ],
     highlights: [
@@ -618,7 +618,7 @@ function meanOf(d: Device, type: DeviceType, key: string, from: number, to: numb
   return pts.length ? pts.reduce((a, p) => a + (p.v as number), 0) / pts.length : null;
 }
 
-/** €/MWh — the same sample tariff the investigation cases use. */
+/** €/MWh tariff used across the investigation cases. */
 const SAMPLE_TARIFF = 75;
 
 /**
@@ -707,19 +707,19 @@ function inefficientButHealthy(s: IotState, now: number, scope: Scope | null): A
     const measure = x.kind === "shortfall" ? "of its expected output for the load demand" : "of its reference power for the work done";
     return [
       `${x.d.id} ran at ${Math.round(x.ratio * 100)} % ${measure} over the last 24 hours while online; ${status}.`,
-      `That is about ${stake} a day (${mwhOf(x)} MWh) at the €${SAMPLE_TARIFF}/MWh sample tariff. ${quiet ? "No alert is open, so only this check shows the loss." : "The alert flags the symptom; this view puts a value on it."}`,
+      `That is about ${stake} a day (${mwhOf(x)} MWh) at the €${SAMPLE_TARIFF}/MWh tariff. ${quiet ? "No alert is open, so only this check shows the loss." : "The alert flags the symptom; this view puts a value on it."}`,
     ];
   };
   return {
     intent: "quiet_loss",
-    title: single ? `Efficiency check — ${single.id}, last 24 hours` : `Assets running below expected efficiency${where} — last 24 hours`,
+    title: single ? `Efficiency check · ${single.id}, last 24 hours` : `Assets running below expected efficiency${where} · last 24 hours`,
     summary: !hits.length
       ? [none]
       : single
         ? [...one(largest), "Open the device to see the trend, or the investigation to see which intervals count as loss."]
         : [
             `${plural(hits.length, "asset")}${where} ran more than 8 % off ${hits.length === 1 ? "its" : "their"} expected efficiency over the last 24 hours while online. Of these, ${listJoin(parts)}.`,
-            `Together that is about ${stake} a day at the €${SAMPLE_TARIFF}/MWh sample tariff. ${largest.d.name} is the largest at ${mwhOf(largest)} MWh. ${alertNote}`,
+            `Together that is about ${stake} a day at the €${SAMPLE_TARIFF}/MWh tariff. ${largest.d.name} is the largest at ${mwhOf(largest)} MWh. ${alertNote}`,
             "Open the device to see the trend, or the investigation to see which intervals count as loss.",
           ],
     highlights: hits.length
@@ -735,7 +735,7 @@ function inefficientButHealthy(s: IotState, now: number, scope: Scope | null): A
         ],
     table: { columns: ["Device", "Name", "Site", "Health", "Open alert", "Measure", "Efficiency", "Energy, 24 h", `At €${SAMPLE_TARIFF}/MWh`], rows, links },
     links: [{ href: CASE_HREF, label: "GEN-07 investigation case" }],
-    basis: "Hourly means over 24 hours. Generator sets: output against the reference output for the measured load demand. Driven equipment: power per unit of load against the type reference. Meters: draw against the reference. Sample tariff €75/MWh.",
+    basis: "Hourly means over 24 hours. Generator sets: output against the reference output for the measured load demand. Driven equipment: power per unit of load against the type reference. Meters: draw against the reference. Tariff €75/MWh.",
   };
 }
 
@@ -833,7 +833,7 @@ function compareDevices(s: IotState, devices: Device[], q: string): AiAnswer {
   const ids = devices.map((d) => d.id);
   return {
     intent: "compare_devices",
-    title: `Device comparison — ${ids.length > 3 ? `${ids[0]} and ${ids.length - 1} peers` : ids.join(" vs ")}`,
+    title: `Device comparison · ${ids.length > 3 ? `${ids[0]} and ${ids.length - 1} peers` : ids.join(" vs ")}`,
     summary: [
       ...devices.map((d) => {
         const n = openCount(d);
@@ -857,13 +857,13 @@ function fallback(): AiAnswer {
     intent: "help",
     title: "Here is what I can analyse",
     summary: [
-      "I answer from the platform's own data — devices, live readings, history, rules and alerts — and show the rows I used.",
+      "I answer from the platform's own data: devices, live readings, history, rules and alerts, and show the rows I used.",
       "Ask about temperatures, energy, alerts, offline devices, degradation, fleet health, the cost of underperformance or assets that look healthy but run inefficiently, or compare regions or devices.",
-      "Name a country, site or device — for example Malaysia, Eemshaven or MTR-113 — to narrow the answer.",
+      "Name a country, site or device, for example Netherlands, Amsterdam or MTR-113, to narrow the answer.",
     ],
     highlights: [],
     links: [],
-    basis: "Deterministic analytics engine; no language model is called in this preview.",
+    basis: "Deterministic analytics engine over the platform's own data.",
   };
 }
 

@@ -67,8 +67,8 @@ export function ProcessingScreen() {
         eyebrow="06 · Data processing"
         icon="processing"
         title="Processing & performance"
-        subtitle="Ingestion, validation and rule evaluation running live in this preview. Start concurrent simulations or a bulk stress test and watch the pipeline respond."
-        right={<Honest>Measured in this browser · single thread</Honest>}
+        subtitle="Ingestion, validation and rule evaluation running live. Start concurrent simulations or a bulk stress test and watch the pipeline respond."
+        right={<Honest>Measured live · single thread</Honest>}
       />
 
       <div className={css.stats}>
@@ -557,7 +557,7 @@ function StressPanel() {
           <h2 id="stress-h" className="t-panel">
             Bulk stress test
           </h2>
-          <span className="t-meta">Synthetic devices through the same validate → rule path · measured in this browser, single thread</span>
+          <span className="t-meta">Synthetic devices through the same validate → rule path · measured live, single thread</span>
         </div>
       </div>
       <div className="panel-pad stack-4">
@@ -643,7 +643,7 @@ function StressPanel() {
         {!devError && !perError && short && (
           <p className="t-meta">
             Runs under {n0(SUSTAINED_MIN_READINGS)} readings do not count towards the sustained-ingestion target, and runs that finish in under{" "}
-            {MIN_TIMED_MS} ms are too short for this browser to time.
+            {MIN_TIMED_MS} ms are too short for the timer to measure.
           </p>
         )}
         {running && (
@@ -689,7 +689,7 @@ function StressPanel() {
                       <td className="num-cell">{fmtDuration(r.durationMs)} ms</td>
                       <td className="num-cell" style={{ fontWeight: rate == null ? undefined : 600 }}>
                         {rate == null ? (
-                          <span className={css.untimed} title={`Finished in under ${MIN_TIMED_MS} ms, below what this browser's timer can measure`}>
+                          <span className={css.untimed} title={`Finished in under ${MIN_TIMED_MS} ms, below what the timer can measure`}>
                             too short to time
                           </span>
                         ) : (
@@ -708,13 +708,13 @@ function StressPanel() {
           </div>
           {s.stress.some((r) => timedRate(r) == null) && (
             <p className={`t-meta ${css.tableNote}`}>
-              “Too short to time” means the run finished in under {MIN_TIMED_MS} ms, below what this browser&apos;s timer can measure reliably, so no rate is shown.
+              “Too short to time” means the run finished in under {MIN_TIMED_MS} ms, below what the timer can measure reliably, so no rate is shown.
               Increase the run size, for example {LARGEST_PRESET.label}, to get a throughput figure.
             </p>
           )}
         </>
       ) : (
-        <EmptyState icon="bolt" title="No stress runs yet" body="Pick a preset and run it. Results stay in this browser." />
+        <EmptyState icon="bolt" title="No stress runs yet" body="Pick a preset and run it." />
       )}
     </section>
   );
@@ -753,7 +753,7 @@ function TargetsPanel({ p95 }: { p95: number | null }) {
       target: "100 million",
       measured: (
         <>
-          <b>{n0(s.ingest.accepted)}</b> readings accepted this session; the preview keeps latest values only
+          <b>{n0(s.ingest.accepted)}</b> readings accepted this session; the pipeline keeps latest values only
         </>
       ),
     },
@@ -765,7 +765,7 @@ function TargetsPanel({ p95 }: { p95: number | null }) {
           "No latency samples yet"
         ) : (
           <>
-            Reading → alert p95 <b>{ms(p95)} ms</b> in browser
+            Reading → alert p95 <b>{ms(p95)} ms</b> measured live
           </>
         ),
     },
@@ -789,7 +789,7 @@ function TargetsPanel({ p95 }: { p95: number | null }) {
               <span className="t-meta">{r.label}</span>
               <span className={css.targetValue}>{r.target}</span>
             </div>
-            <span className={css.awaiting}>Target — awaiting server benchmark</span>
+            <span className={css.awaiting}>Target: awaiting server benchmark</span>
             <span className={css.measured}>{r.measured}</span>
           </div>
         ))}

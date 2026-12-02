@@ -126,15 +126,6 @@ export function StatusBadge({ status }: { status: CaseStatus }) {
   return <span className={`badge ${s.cls}`}>{s.label}</span>;
 }
 
-export function SampleTag({ context }: { context?: string }) {
-  return (
-    <span className="badge badge-neutral" title="All data in this demo is fictional.">
-      <span className="dot" style={{ background: "var(--attention)" }} />
-      Sample data{context ? ` · ${context}` : ""}
-    </span>
-  );
-}
-
 export function statusLabel(status: CaseStatus): string {
   return STATUS[status].label;
 }

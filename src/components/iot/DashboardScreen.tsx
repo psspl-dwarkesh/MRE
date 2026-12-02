@@ -116,7 +116,7 @@ export function DashboardScreen() {
         eyebrow="01 · Overall dashboard"
         icon="dashboard"
         title={focus ? `${focus.name} overview` : "Fleet overview"}
-        subtitle="Every device across the hierarchy — connectivity, health, live simulation and alerts — on one operating picture."
+        subtitle="Every device across the hierarchy (connectivity, health, live simulation and alerts) on one operating picture."
         right={
           <div className="row wrap" style={{ gap: 10 }}>
             <LiveTag label={`Live · ${new Date(s.now).toLocaleTimeString("en-GB")}`} />
@@ -128,7 +128,7 @@ export function DashboardScreen() {
               {focus && !focusListed && <option value={focus.id}>{focus.name}</option>}
               {groups.map(({ root, places }) => (
                 <optgroup key={root.id} label={root.name}>
-                  <option value={root.id}>{root.name} — all</option>
+                  <option value={root.id}>{root.name} · all</option>
                   {places.map(({ entity, depth }) => (
                     <option key={entity.id} value={entity.id}>
                       {`${INDENT.repeat(depth)}${entity.name}`}
@@ -172,7 +172,7 @@ export function DashboardScreen() {
               </span>
             </>
           }
-          sub={`p95 ${latency(95)} · measured in this browser`}
+          sub={`p95 ${latency(95)} · measured live`}
           spark={<Sparkline values={s.ingest.rate.slice(-30)} width={92} height={28} />}
           href="/processing"
         />
@@ -370,7 +370,7 @@ export function DashboardScreen() {
             </div>
           </div>
           <p className="t-meta" style={{ marginTop: 10 }}>
-            Measured in this browser since the page opened. <Link href="/processing" style={{ ...TAP, color: "#7fe0cb" }}>Processing & stress test →</Link>
+            Measured live since the page opened. <Link href="/processing" style={{ ...TAP, color: "#7fe0cb" }}>Processing & stress test →</Link>
           </p>
         </section>
       </div>

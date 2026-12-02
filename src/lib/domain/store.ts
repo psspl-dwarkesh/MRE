@@ -157,7 +157,7 @@ export function setStatus(
   const cur = state.caseStates[invId];
   const revision = cur.revision + 1;
   const detail =
-    status === "resolved" ? ` — ${opts?.reason?.trim()} (reviewer ${opts?.reviewer?.trim()})` : "";
+    status === "resolved" ? `: ${opts?.reason?.trim()} (reviewer ${opts?.reviewer?.trim()})` : "";
   const next: CaseState = {
     ...cur,
     status,
@@ -201,7 +201,7 @@ export function caseEnergy(state: DemoState, invId: string): EnergyResult | null
 export function caseNextAction(state: DemoState, invId: string): { label: string; done: boolean } {
   const inv = getInvestigation(state, invId);
   const cs = state.caseStates[invId];
-  if (cs?.status === "resolved") return { label: "No further action — case resolved", done: true };
+  if (cs?.status === "resolved") return { label: "No further action: case resolved", done: true };
   return { label: inv?.nextAction ?? "—", done: false };
 }
 
