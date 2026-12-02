@@ -402,7 +402,7 @@ a.stat { color: inherit; }
 }
 
 /* ---------- compact table ---------- */
-.table-compact td { height: 2.5rem; }
+.table-compact td { padding-block: 0.625rem; height: 3rem; }
 .table-static tbody tr { cursor: default; }
 .table-static tbody tr:hover { background: transparent; }
 .table-wrap { overflow-x: auto; }

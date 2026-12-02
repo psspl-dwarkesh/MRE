@@ -3,7 +3,7 @@ import { Wordmark } from "@/components/Brand";
 import { Icon } from "@/components/ui";
 import { Reveal } from "@/components/Reveal";
 import { IsoSite } from "@/components/art/IsoSite";
-import { LiveTwinCard } from "@/components/art/LiveTwinCard";
+import { CountUp } from "@/components/CountUp";
 import { IsoPipeline } from "@/components/art/IsoPipeline";
 import { LifecycleRing } from "@/components/art/LifecycleRing";
 import { SCREENS } from "@/components/art/screens";
@@ -87,62 +87,35 @@ export default function Welcome() {
                 What it answers
               </a>
             </div>
-            <ul className={w.heroProof}>
-              <li>
-                <span className={w.proofIco}>
-                  <Icon name="pulse" size={15} />
-                </span>
-                <span>
-                  <strong>Live readings every 1 to 5 seconds</strong>
-                  Every record validated and counted on ingest, never silently stored.
-                </span>
-              </li>
-              <li>
-                <span className={w.proofIco}>
-                  <Icon name="rules" size={15} />
-                </span>
-                <span>
-                  <strong>Rules, alerts and priced cases in one place</strong>
-                  A condition fires once, becomes an alert, and opens a case with the money at stake.
-                </span>
-              </li>
-              <li>
-                <span className={w.proofIco}>
-                  <Icon name="globe" size={15} />
-                </span>
-                <span>
-                  <strong>India, Malaysia and the Netherlands, one fleet</strong>
-                  Twenty-five devices across seven sites on a single operating picture.
-                </span>
-              </li>
-            </ul>
           </div>
           <div className={`${w.heroArt} reveal`} data-d="1">
             <IsoSite />
+            <div className={w.metrics}>
+              <div className={w.metric}>
+                <CountUp to={3} />
+                <span>Countries · India, Malaysia, Netherlands</span>
+              </div>
+              <div className={w.metric}>
+                <CountUp to={25} />
+                <span>Devices across seven sites</span>
+              </div>
+              <div className={w.metric}>
+                <CountUp to={5} />
+                <span>Configurable device types</span>
+              </div>
+              <div className={w.metric}>
+                <CountUp to={7} />
+                <span>Screens, end to end</span>
+              </div>
+              <div className={w.metricNote}>
+                <span>
+                  Sensor <br />
+                  to decision
+                </span>
+              </div>
+            </div>
           </div>
         </section>
-
-        <Reveal delay={2}>
-          <div className={w.metrics}>
-            <div className={w.metric}>
-              <b>3</b>
-              <span>Countries · India, Malaysia, Netherlands</span>
-            </div>
-            <div className={w.metric}>
-              <b>25</b>
-              <span>Devices across seven sites</span>
-            </div>
-            <div className={w.metric}>
-              <b>5</b>
-              <span>Configurable device types</span>
-            </div>
-            <div className={w.metric}>
-              <b>7</b>
-              <span>Screens, end to end</span>
-            </div>
-            <div className={w.metricNote}>Live fleet</div>
-          </div>
-        </Reveal>
 
         {/* ---------------- five questions ---------------- */}
         <section className={w.section} aria-labelledby="questions-title" id="questions">
@@ -266,17 +239,10 @@ export default function Welcome() {
           </Reveal>
           <Reveal>
             <div className={w.signal}>
-              <div className={w.signalTop}>
-                <div className={`${w.card} ${w.cardPad}`}>
-                  <p className={w.cardTitle}>One reading, traced</p>
-                  <p className={w.cardSub}>Motor 113 at Shah Alam · live sequence</p>
-                  <SignalGraph />
-                </div>
-                <div className={w.signalDevice}>
-                  <p className={w.cardTitle}>A device, live</p>
-                  <p className={w.cardSub}>Every asset reports like this, every 1 to 5 seconds.</p>
-                  <LiveTwinCard className={w.twinWide} />
-                </div>
+              <div className={`${w.card} ${w.cardPad}`}>
+                <p className={w.cardTitle}>One reading, traced</p>
+                <p className={w.cardSub}>Motor 113 at Shah Alam · live sequence</p>
+                <SignalGraph />
               </div>
               <div className={`${w.card} ${w.cardPad} ${w.lanes}`}>
                 <div>

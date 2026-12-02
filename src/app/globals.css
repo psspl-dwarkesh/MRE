@@ -331,15 +331,27 @@ textarea:focus {
   line-height: 1rem;
   font-weight: 600;
   color: var(--muted);
-  padding: var(--s2) var(--s3);
+  padding: var(--s3) var(--s3);
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
+/* Real vertical padding, so two-line cells (title + id, scope + count) never touch
+   the row rules; height is only a minimum for single-line rows. */
 .table td {
-  padding: 0 var(--s3);
-  height: 2.75rem;
+  padding: var(--s3) var(--s3);
+  height: 3.25rem;
+  line-height: 1.25rem;
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
+}
+/* Outer cells line up with the panel head and panel padding (--s4). */
+.table th:first-child,
+.table td:first-child {
+  padding-left: var(--s4);
+}
+.table th:last-child,
+.table td:last-child {
+  padding-right: var(--s4);
 }
 .table tbody tr {
   cursor: pointer;

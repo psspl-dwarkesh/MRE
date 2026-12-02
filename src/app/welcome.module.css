@@ -1,9 +1,13 @@
 /* Welcome / landing page */
 
+/* Shared content width and gutter: the top bar and the page content line up on both. */
 .page {
+  --content-max: 111rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --bar-h: 4rem;
   min-height: 100vh;
-  background: radial-gradient(1200px 560px at 85% -10%, #dcefeb 0%, rgba(220, 239, 235, 0) 60%),
-    radial-gradient(900px 480px at -10% 8%, #e6f0f5 0%, rgba(230, 240, 245, 0) 60%), var(--canvas);
+  background: radial-gradient(75rem 35rem at 85% -10%, #dcefeb 0%, rgba(220, 239, 235, 0) 60%),
+    radial-gradient(56.25rem 30rem at -10% 8%, #e6f0f5 0%, rgba(230, 240, 245, 0) 60%), var(--canvas);
   /* clip, not hidden: hidden would make .page a scroll container and stop the sticky .bar sticking. */
   overflow-x: clip;
 }
@@ -17,10 +21,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  height: 4rem;
-  padding: 0 2rem;
+  height: var(--bar-h);
+  /* Same left/right edge as .wrap's content at every width. */
+  padding-inline: calc(max(0rem, (100% - var(--content-max)) / 2) + var(--gutter));
   background: rgba(244, 247, 248, 0.82);
-  backdrop-filter: saturate(1.2) blur(10px);
+  backdrop-filter: saturate(1.2) blur(0.625rem);
   border-bottom: 1px solid rgba(194, 208, 214, 0.6);
 }
 .barRight {
@@ -30,18 +35,20 @@
 }
 
 .wrap {
-  max-width: 1440px;
+  max-width: var(--content-max);
   margin: 0 auto;
-  padding: 0 clamp(1rem, 4vw, 2.5rem) 4.5rem;
+  padding: 0 var(--gutter) 4.5rem;
 }
 
 /* ---------- hero ---------- */
+/* On desktop the whole hero (copy, illustration and stats) fits in one screen. */
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   gap: clamp(2rem, 4vw, 4rem);
   align-items: center;
-  padding: 3.5rem 0 1.5rem;
+  min-height: calc(100svh - var(--bar-h));
+  padding: clamp(1.5rem, 4svh, 3rem) 0;
 }
 .h1 {
   font-size: clamp(2.75rem, 5vw, 4.25rem);
@@ -69,73 +76,24 @@
   flex-wrap: wrap;
   margin-top: 1.75rem;
 }
-.heroProof {
-  list-style: none;
-  margin: 2.25rem 0 0;
-  padding: 1.75rem 0 0;
-  border-top: 1px solid var(--border);
-  display: grid;
-  gap: 1.125rem;
-}
-.heroProof li {
-  display: grid;
-  grid-template-columns: 2.25rem 1fr;
-  gap: 0.875rem;
-  align-items: start;
-}
-.proofIco {
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 0.6875rem;
-  display: grid;
-  place-items: center;
-  background: var(--action-soft);
-  color: var(--action);
-  border: 1px solid var(--border);
-}
-.heroProof strong {
-  display: block;
-  font-size: 0.9375rem;
-  font-weight: 620;
-  color: var(--ink);
-  margin-bottom: 0.1875rem;
-}
-.heroProof li > span:last-child {
-  font-size: 0.84375rem;
-  line-height: 1.25rem;
-  color: var(--muted);
-}
-.fine {
-  margin-top: 1.125rem;
-  font-size: 0.75rem;
-  color: var(--muted);
-  display: flex;
-  gap: 0.875rem;
-  flex-wrap: wrap;
-}
-.fine span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-}
 .heroArt {
-  position: relative;
-  width: 100%;
-  max-width: 44rem;
-  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
 }
-.heroArt svg {
+/* Illustration height leaves room for the bar, the hero padding and the stat strip. */
+.heroArt > svg {
   display: block;
   width: 100%;
-  height: auto;
+  height: clamp(16rem, calc(100svh - 17rem), 40rem);
 }
 
-/* ---------- metric strip ---------- */
+/* ---------- stat strip (under the illustration) ---------- */
 .metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
   align-items: stretch;
-  margin-top: 1.75rem;
   border: 1px solid var(--border);
   border-radius: 0.875rem;
   background: var(--surface);
@@ -143,7 +101,7 @@
   overflow: hidden;
 }
 .metric {
-  padding: 1.125rem 1.25rem;
+  padding: 1rem 1.125rem;
   border-right: 1px solid var(--border);
 }
 .metric b {
@@ -152,25 +110,32 @@
   line-height: 2.125rem;
   font-weight: 650;
   letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
   background: var(--ink-grad);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-.metric span {
+.metric > span {
+  display: block;
+  margin-top: 0.125rem;
   font-size: 0.78125rem;
+  line-height: 1.0625rem;
   color: var(--muted);
 }
 .metricNote {
   display: flex;
   align-items: center;
-  padding: 0 1.125rem;
+  justify-content: center;
+  padding: 0.5rem 0.75rem;
   font-family: var(--font-mono);
-  font-size: 0.65625rem;
+  font-size: 0.625rem;
+  line-height: 1.6;
   letter-spacing: 0.12em;
+  text-align: center;
   text-transform: uppercase;
-  color: var(--muted);
-  background: var(--surface-2);
+  color: var(--action);
+  background: var(--tint, #eef5f4);
   writing-mode: vertical-rl;
   transform: rotate(180deg);
 }
@@ -315,25 +280,6 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 1.25rem;
-}
-.signalTop {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
-  gap: 1.25rem;
-  align-items: stretch;
-}
-.signalDevice {
-  display: flex;
-  flex-direction: column;
-  padding: 1.5rem;
-  border: 1px solid var(--border);
-  border-radius: 1rem;
-  background: linear-gradient(160deg, #f7fbfa, #eef5f4);
-  box-shadow: var(--shadow-1);
-}
-.twinWide {
-  width: 100%;
-  margin-top: auto;
 }
 .lanes {
   display: grid;
@@ -576,13 +522,19 @@
   .screens,
   .lanes,
   .worth,
-  .signalTop,
   .sectionHead {
     grid-template-columns: 1fr;
   }
+  .hero {
+    min-height: auto;
+  }
   .heroArt {
-    max-width: 36rem;
+    width: 100%;
+    max-width: 44rem;
     justify-self: center;
+  }
+  .heroArt > svg {
+    height: auto;
   }
   .worthStory {
     border-right: 0;
@@ -612,8 +564,7 @@
     line-height: 1.1;
   }
   .heroArt {
-    max-width: 30rem;
-    justify-self: center;
+    max-width: none;
   }
   .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -630,6 +581,9 @@
     transform: none;
     padding: 0.5rem 1rem;
     border-top: 1px solid var(--border);
+  }
+  .metricNote br {
+    display: none;
   }
   .metric:nth-child(4) {
     border-right: 0;
