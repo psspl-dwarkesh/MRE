@@ -93,7 +93,6 @@ export interface MapSite {
 interface Props {
   devices: Device[];
   health: Record<string, Health>;
-  simulating: Set<string>;
   sites: MapSite[];
   typeName: (typeId: string) => string;
   /** Geo-bearing entity to frame (country, state or site). Null or no geo frames the globe. */
@@ -109,7 +108,6 @@ interface MarkerRec {
   name: HTMLElement;
   meta: HTMLElement;
   status: HTMLElement;
-  sim: HTMLElement;
   /** Signature of what is rendered, so unchanged markers are left alone. */
   key: string;
 }
@@ -181,7 +179,6 @@ function createMarker(ml: MapLibre, map: MlMap, d: Device): MarkerRec {
   const meta = child(body, "div", "font-size:12px;color:#4f606b");
   const line = child(body, "div", "margin:6px 0;font-size:12px");
   const status = child(line, "b");
-  const sim = child(line, "span");
   const link = child(body, "a", "display:inline-flex;align-items:center;min-height:32px;font-weight:600");
   link.href = `/devices/${encodeURIComponent(d.id)}`;
   link.dataset.deviceLink = "";
@@ -206,10 +203,10 @@ function createMarker(ml: MapLibre, map: MlMap, d: Device): MarkerRec {
     el.focus({ preventScroll: true });
   });
 
-  return { marker, el, name, meta, status, sim, key: "" };
+  return { marker, el, name, meta, status, key: "" };
 }
 
-export function FleetMap({ devices, health, simulating, sites, typeName, focus, height }: Props) {
+export function FleetMap({ devices, health, sites, typeName, focus, height }: Props) {
   const router = useRouter();
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
@@ -348,19 +345,16 @@ export function FleetMap({ devices, health, simulating, sites, typeName, focus, 
         store.set(d.id, m);
       }
       const h = health[d.id] ?? "healthy";
-      const sim = simulating.has(d.id);
       const type = typeName(d.typeId);
-      const key = `${d.name}|${type}|${h}|${sim}|${d.geo.lng},${d.geo.lat}`;
+      const key = `${d.name}|${type}|${h}|${d.geo.lng},${d.geo.lat}`;
       if (m.key === key) continue;
       m.key = key;
       m.el.dataset.h = h;
-      m.el.dataset.sim = String(sim);
-      m.el.setAttribute("aria-label", `${d.name}, ${HEALTH_LABEL[h]}${sim ? ", simulating" : ""}`);
+      m.el.setAttribute("aria-label", `${d.name}, ${HEALTH_LABEL[h]}`);
       m.name.textContent = d.name;
       m.meta.textContent = `${d.id} · ${type}`;
       m.status.textContent = `● ${HEALTH_LABEL[h]}`;
       m.status.style.color = HCOLOR[h];
-      m.sim.textContent = sim ? " · simulating" : "";
       const at = m.marker.getLngLat();
       if (at.lng !== d.geo.lng || at.lat !== d.geo.lat) m.marker.setLngLat([d.geo.lng, d.geo.lat]);
     }
@@ -370,7 +364,7 @@ export function FleetMap({ devices, health, simulating, sites, typeName, focus, 
         store.delete(id);
       }
     }
-  }, [devices, health, simulating, loaded, typeName]);
+  }, [devices, health, loaded, typeName]);
 
   // Frame the filter: a country or state, a site in 3D, or back to the globe when cleared.
   const focusLng = focus?.geo?.lng;

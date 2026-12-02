@@ -178,7 +178,7 @@ export function ExplainDrawer({ state, invId, onClose, onCitation }: Props) {
               {explanation.handoff}
             </pre>
             <p className="t-meta" style={{ marginTop: 8 }}>
-              Deterministic Evidence summary. A reviewer chooses where to send the handoff.
+              Evidence summary. A reviewer chooses where to send the handoff.
             </p>
             <span className="visually-hidden" role="status" aria-live="polite">
               {copy === "copied" ? "Handoff copied to the clipboard." : copy === "selected" ? "Handoff text selected." : ""}

@@ -327,64 +327,43 @@ export default function Welcome() {
           </Reveal>
         </section>
 
-        {/* ---------------- capabilities / roadmap ---------------- */}
+        {/* ---------------- capabilities ---------------- */}
         <section className={w.section} aria-labelledby="scope">
           <Reveal>
             <div className={w.sectionHead}>
               <div>
                 <span className="kicker">Capabilities</span>
                 <h2 id="scope" className={w.h2}>
-                  What runs today, and what <em className="serif-accent">comes next.</em>
+                  One platform, the whole <em className="serif-accent">loop.</em>
                 </h2>
               </div>
               <p className={w.sectionLede}>
-                The platform covers the full loop from ingestion to a priced decision. Performance is tracked continuously, and
-                the roadmap extends it to your own systems, scale and teams.
+                Configuration, live monitoring, rules, alerts, analytics and priced investigations work from the same data, so
+                every number traces back to the readings behind it.
               </p>
             </div>
           </Reveal>
           <Reveal>
-            <div className={w.scope}>
-              <div className={`${w.card} ${w.cardPad}`}>
-                <p className={w.cardTitle}>On the platform today</p>
-                <ul className={w.scopeList}>
-                  {[
-                    "Configurable hierarchy, device types, attributes and devices",
-                    "Live simulation at 1, 3 or 5 s with seven scenarios, up to 30 minutes",
-                    "Rule engine: >, <, =, range, sudden change, sustained, with execution history",
-                    "Alert workflow: acknowledge, resolve with a note, filter, audit",
-                    "Ingestion rate, latency and failed records, tracked continuously",
-                    "Deterministic analytics that show the rows they used, plus CSV exports",
-                    "3D fleet map and a priced investigation with € impact",
-                  ].map((t) => (
-                    <li key={t}>
-                      <span className={w.tick}>
-                        <Icon name="check" size={12} />
-                      </span>
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className={`${w.card} ${w.cardPad} ${w.scopeNext}`}>
-                <p className={w.cardTitle}>On the roadmap</p>
-                <ul className={w.scopeList}>
-                  {[
-                    "Server ingestion tier, benchmarked against the target device and reading rates",
-                    "Connectors for your SCADA, historian and inspection sources",
-                    "Your asset classes and baselines, configured as device types",
-                    "Sign-in, roles and per-site access control",
-                    "Notifications by email or messaging, once destinations are agreed",
-                  ].map((t) => (
-                    <li key={t}>
-                      <span className={w.next}>
-                        <Icon name="chevron" size={12} />
-                      </span>
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            <div className={`${w.card} ${w.cardPad}`}>
+              <ul className={`${w.scopeList} ${w.scopeCols}`}>
+                {[
+                  "Configurable hierarchy, device types, attributes and devices",
+                  "Readings every 1, 3 or 5 seconds, set per device type",
+                  "Rule engine: >, <, =, range, sudden change, sustained, with execution history",
+                  "Alert workflow: acknowledge, resolve with a note, filter, audit",
+                  "Ingestion rate, latency and failed records, tracked continuously",
+                  "Analytics that show the rows they used, plus CSV exports",
+                  "3D fleet map across India, Malaysia and the Netherlands",
+                  "Priced investigations with € impact, evidence and a handoff draft",
+                ].map((t) => (
+                  <li key={t}>
+                    <span className={w.tick}>
+                      <Icon name="check" size={12} />
+                    </span>
+                    {t}
+                  </li>
+                ))}
+              </ul>
             </div>
           </Reveal>
         </section>
@@ -397,7 +376,7 @@ export default function Welcome() {
                 See your own fleet in it <em className="serif-accent">next.</em>
               </h2>
               <p>
-                Start on the dashboard, run a simulation on a device, and watch the rule engine, alerts and analytics react.
+                Start on the dashboard, open any device, and follow its readings through rules, alerts and analytics.
               </p>
             </div>
             <div className={w.bandCta}>

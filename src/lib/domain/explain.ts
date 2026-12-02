@@ -63,7 +63,7 @@ export function buildExplanation(state: DemoState, invId: string): Explanation |
       cites: cEligible ? [cEligible] : [],
     });
     whatHappened.push({
-      text: `Estimated generation gap is ${fmtMwh(energy.gapMwh)}; gross exposure is ${fmtEur(energy.exposureEur)} at ${fmtRate(energy.ratePerMwh)}. The rate is a scenario input and the energy figure is independent of it.`,
+      text: `Estimated generation gap is ${fmtMwh(energy.gapMwh)}; gross exposure is ${fmtEur(energy.exposureEur)} at ${fmtRate(energy.ratePerMwh)}. The rate is an adjustable input and the energy figure is independent of it.`,
     });
   } else {
     whatHappened.push({
@@ -138,14 +138,14 @@ export function buildHandoff(state: DemoState, invId: string): string {
   if (energy?.hasBaseline) {
     lines.push(
       `Estimated generation gap: ${fmtMwh(energy.gapMwh)} over ${energy.eligibleCount} eligible intervals.`,
-      `Gross exposure: ${fmtEur(energy.exposureEur)} at ${fmtRate(energy.ratePerMwh)} (scenario input).`,
+      `Gross exposure: ${fmtEur(energy.exposureEur)} at ${fmtRate(energy.ratePerMwh)} (adjustable tariff).`,
       `Baseline: ${baseline?.revision}. Excluded: ${energy.excludedCount} export-limited, ${energy.missingCount} missing.`,
     );
   } else {
     lines.push(`No baseline available, reported as an observation, not a priced loss.`);
   }
   lines.push(`Evidence: ${attached.map((e) => e.label).join("; ") || "none attached"}.`);
-  lines.push(`Assumptions: energy from eligible intervals only; tariff is a scenario input; inspection adds context and still needs engineer review.`);
+  lines.push(`Assumptions: energy from eligible intervals only; tariff is an adjustable input; inspection adds context and still needs engineer review.`);
   lines.push(`Next action: ${caseNextAction(state, invId).label}.`);
   return lines.join("\n");
 }

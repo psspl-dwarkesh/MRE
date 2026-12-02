@@ -349,7 +349,7 @@ export function AlertsScreen() {
           <EmptyState
             icon="alerts"
             title="No alerts match these filters"
-            body={f.status === "open" && !filtersActive ? "Nothing is open right now. Run a scenario on a device to see the rule engine raise one." : "Try a wider time range or another status."}
+            body={f.status === "open" && !filtersActive ? "Nothing is open right now. New alerts appear here as soon as a rule fires." : "Try a wider time range or another status."}
             action={
               filtersActive ? (
                 <button className="btn" onClick={() => applyFilters(DEFAULT_FILTERS)}>
@@ -543,7 +543,7 @@ function AlertDetail({ id, reviewer, onReviewer, onClose, onResolve }: { id: str
     if (!device || !type) return null;
     const to = s.now;
     const hist = historySeries(device, type, a.attr, to - HOUR, to, MIN);
-    // Splice in the live buffer (includes simulated readings) for the recent tail.
+    // Splice in the live buffer for the recent tail.
     const live = [...engine.liveSeries(device.id, a.attr)];
     const cut = live[0]?.t ?? to;
     return [...hist.filter((p) => p.t < cut), ...live.filter((p) => p.t >= to - HOUR)];
@@ -683,7 +683,7 @@ function AlertDetail({ id, reviewer, onReviewer, onClose, onResolve }: { id: str
               <span className="t-meta" style={{ fontWeight: 600 }}>
                 {def?.name ?? a.attr} · last hour
               </span>
-              <span className="t-meta">Deterministic history + live buffer</span>
+              <span className="t-meta">History and live readings</span>
             </div>
             <TimeSeriesChart points={chart} unit={def?.unit ?? ""} decimals={def?.decimals ?? 1} limits={limits} height={180} label={`${def?.name ?? a.attr} for ${a.deviceId}, last hour`} from={s.now - HOUR} to={s.now} color={a.severity === "critical" ? "#b42318" : "#0a6b63"} />
           </div>

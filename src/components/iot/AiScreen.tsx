@@ -1,7 +1,7 @@
 "use client";
 
-// SOW screen 07 — AI analytics & reporting. Questions are answered by the
-// deterministic analytics engine over live platform data; no model is called.
+// Screen 07: AI analytics and reporting. Questions are answered by the
+// rule-based analytics engine over live platform data; no model is called.
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -98,7 +98,7 @@ export function AiScreen() {
         icon="ai"
         title="AI analytics & reports"
         subtitle="Ask about temperatures, energy, alerts, regions or degradation. Every answer shows the rows it used and can be exported."
-        right={<Honest>Deterministic analytics engine · no language model</Honest>}
+        right={<Honest>Analytics engine · every answer shows its source rows</Honest>}
       />
 
       <div className={css.layout}>
@@ -220,7 +220,7 @@ function TurnView({ turn, onAsk, anchorRef }: { turn: Turn; onAsk: (q: string) =
   const a = turn.a;
   const qId = useId();
   // Links back into this screen ask their question in place, so a repeat of the
-  // current ?q= still answers. Modified clicks keep the browser's behaviour.
+  // current ?q= still answers. Modified clicks keep the default link behaviour.
   const askInPlace = (q: string) => (e: MouseEvent<HTMLAnchorElement>) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
@@ -332,7 +332,7 @@ function TurnView({ turn, onAsk, anchorRef }: { turn: Turn; onAsk: (q: string) =
             </span>
             <span className="row" style={{ gap: 10 }}>
               <span className="kicker" style={{ fontSize: 10 }}>
-                Deterministic analytics engine · no language model
+                Analytics engine · source rows shown
               </span>
               {a.table && a.table.rows.length > 0 && (
                 <button

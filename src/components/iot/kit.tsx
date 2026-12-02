@@ -10,7 +10,7 @@ import { Icon } from "@/components/ui";
 
 /* ---------------- readiness ---------------- */
 
-/** Renders a skeleton until the client engine has started, then the children. */
+/** Renders a skeleton until the data engine has started, then the children. */
 export function IotGate({ children }: { children: React.ReactNode }) {
   const { s } = useIot();
   if (!s) return <ScreenSkeleton />;
@@ -390,7 +390,7 @@ export function Field({ label, hint, children, full }: { label: string; hint?: s
   );
 }
 
-// The base badge is a one-line pill; honesty labels carry a sentence, so on narrow
+// The base badge is a one-line pill; info labels can carry a sentence, so on narrow
 // screens they wrap inside the badge instead of pushing the page sideways.
 const HONEST_STYLE: React.CSSProperties = {
   fontWeight: 500,
@@ -404,7 +404,7 @@ const HONEST_STYLE: React.CSSProperties = {
 };
 const HONEST_ICON: React.CSSProperties = { display: "inline-flex", flex: "none", marginTop: 2 };
 
-/** Small "Measured in this browser" / "Preview" honesty label. */
+/** Small neutral info label, such as "Measured live". */
 export function Honest({ children }: { children: React.ReactNode }) {
   return (
     <span className="badge badge-neutral" style={HONEST_STYLE}>

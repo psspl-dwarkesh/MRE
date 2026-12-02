@@ -56,7 +56,6 @@ export function DashboardScreen() {
   const f = fleetSummary(s, focusId);
   const alerts = s.alerts.filter((a) => ids.has(a.deviceId));
   const counts = alertCounts(alerts);
-  const simulating = useMemo(() => new Set(s.sims.filter((x) => x.status === "running").map((x) => x.deviceId)), [s.sims]);
   const rate5 = s.ingest.rate.slice(-5).reduce((a, b) => a + b, 0) / 5;
   const lat = [...s.ingest.latency].sort((a, b) => a - b);
   const latency = (p: number) => (lat.length ? `${percentile(lat, p).toFixed(2)} ms` : "—");
@@ -75,6 +74,7 @@ export function DashboardScreen() {
       });
   }, [s.devices, s.entities, health, focusId]);
   // The map frames the filter itself, or its nearest ancestor with a location (e.g. a unit's site).
+  const sitesWithIssues = sites.filter((x) => x.worst !== "healthy").length;
   const mapFocus = useMemo(() => (focusId ? ([...entityPath(s.entities, focusId)].reverse().find((e) => e.geo) ?? null) : null), [s.entities, focusId]);
   const typeName = useMemo(() => {
     const m = new Map(s.types.map((t) => [t.id, t.name]));
@@ -106,6 +106,7 @@ export function DashboardScreen() {
   const loc = focusId ? encodeURIComponent(focusId) : null;
   const devicesHref = loc ? `/devices?loc=${loc}` : "/devices";
   const alertsHref = loc ? `/alerts?location=${loc}` : "/alerts";
+  const sitesHref = loc ? `/devices?tab=hierarchy&entity=${loc}` : "/devices?tab=hierarchy";
   const alertHref = (id: string) => `/alerts?focus=${encodeURIComponent(id)}${loc ? `&location=${loc}` : ""}`;
 
   const setEntity = (id: string) => router.replace(id ? `/dashboard?entity=${encodeURIComponent(id)}` : "/dashboard", { scroll: false });
@@ -116,7 +117,7 @@ export function DashboardScreen() {
         eyebrow="01 · Overall dashboard"
         icon="dashboard"
         title={focus ? `${focus.name} overview` : "Fleet overview"}
-        subtitle="Every device across the hierarchy (connectivity, health, live simulation and alerts) on one operating picture."
+        subtitle="Every device across the hierarchy (connectivity, health and alerts) on one operating picture."
         right={
           <div className="row wrap" style={{ gap: 10 }}>
             <LiveTag label={`Live · ${new Date(s.now).toLocaleTimeString("en-GB")}`} />
@@ -158,7 +159,14 @@ export function DashboardScreen() {
           tone={f.offline ? "warning" : "ok"}
           href={devicesHref}
         />
-        <Stat label="Active simulations" icon="play" value={f.simulating} sub={f.simulating ? "Streaming synthetic telemetry" : "Start one from any device"} href="/processing" />
+        <Stat
+          label="Sites monitored"
+          icon="pin"
+          value={sites.length}
+          sub={sitesWithIssues ? `${sitesWithIssues} with active issues` : "All sites healthy"}
+          tone={sitesWithIssues ? "warning" : "ok"}
+          href={sitesHref}
+        />
         <Stat label="Open alerts" icon="alerts" value={counts.open} sub={`${counts.critical} critical · ${counts.acknowledged} acknowledged`} tone={counts.critical ? "critical" : counts.open ? "warning" : "ok"} href={alertsHref} />
         <Stat
           label="Ingestion rate"
@@ -192,7 +200,7 @@ export function DashboardScreen() {
             </span>
           </div>
           <div style={{ padding: 10 }}>
-            <FleetMap devices={devices} health={health} simulating={simulating} sites={sites} typeName={typeName} focus={mapFocus} />
+            <FleetMap devices={devices} health={health} sites={sites} typeName={typeName} focus={mapFocus} />
           </div>
         </section>
 

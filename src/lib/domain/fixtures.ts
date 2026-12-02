@@ -379,7 +379,7 @@ const investigations: Investigation[] = [
     finding: "Small ignition timing drift observed in one load band; low estimated effect.",
     signal: { tag: "active_power", label: "Active power", unit: "kW", decimals: 0, sourceId: "SRC-SCADA", intervalLabel: "10-min mean" },
     estimatedImpactEur: 8,
-    impactBasis: "Scenario estimate over one load band.",
+    impactBasis: "Estimate over one load band.",
     nextAction: "Monitor",
     initial: caseState("open", "S. Nguyen", "2026-11-26T12:00:00+01:00"),
   },

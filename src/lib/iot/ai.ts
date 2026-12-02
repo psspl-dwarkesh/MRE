@@ -252,7 +252,7 @@ function abnormalTemperature(s: IotState, scope: Scope | null): AiAnswer {
           `${plural(rows.length, "temperature channel")}${where} ${rows.length === 1 ? "is" : "are"} running more than 10 °C above the normal operating point or within 8 % of the limit; ${above} ${above === 1 ? "is" : "are"} above the limit.`,
           above ? "Start with the devices above the limit. An offline device keeps its last reported value until it reconnects." : "None is above its limit yet. An offline device keeps its last reported value until it reconnects.",
         ]
-      : [`No temperature channel${where} is more than 10 °C above its normal operating point. Start a temperature scenario on a device dashboard to see this analysis react.`],
+      : [`No temperature channel${where} is more than 10 °C above its normal operating point.`],
     highlights: [
       { label: "Channels flagged", value: String(rows.length), tone: rows.length ? "warning" : "ok" },
       { label: "Above limit", value: String(above), tone: above ? "critical" : "ok" },
@@ -329,7 +329,7 @@ function energyByLocation(s: IotState, now: number, scope: Scope | null): AiAnsw
       scope && scope.entities.length === 1
         ? [{ href: `/dashboard?entity=${encodeURIComponent(scope.entities[0].id)}`, label: `Dashboard filtered to ${scope.entities[0].name}` }]
         : [{ href: "/dashboard", label: "Open the fleet dashboard" }],
-    basis: "Hourly power samples integrated over 24 hours per site; motors and pumps for consumption, generator sets for generation. Meters are excluded to avoid double counting.",
+    basis: "Hourly power readings integrated over 24 hours per site; motors and pumps for consumption, generator sets for generation. Meters are excluded to avoid double counting.",
   };
 }
 
@@ -496,7 +496,7 @@ function compareRegions(s: IotState, now: number, regions: Entity[]): AiAnswer {
       rows: rows.map((x) => [x.r.name, x.devs.length, x.f.online, x.healthy, x.f.warning, x.f.critical, x.open.length, kwhFmt(x.kwh), x.mwh ? x.mwh.toFixed(1) : "—"]),
     },
     links: rows.map((x) => ({ href: `/dashboard?entity=${encodeURIComponent(x.r.id)}`, label: `Dashboard filtered to ${x.r.name}` })),
-    basis: "Current connectivity and open alerts per location, plus 24-hour integrated power from deterministic history.",
+    basis: "Current connectivity and open alerts per location, plus 24-hour integrated power from stored history.",
   };
 }
 
@@ -542,7 +542,7 @@ function degradation(s: IotState, now: number, scope: Scope | null): AiAnswer {
       links: hits.map((x) => dev(x.d.id)),
     },
     links: [{ href: CASE_HREF, label: "GEN-07 underperformance case" }],
-    basis: "Least-squares slope of 3-hourly samples over seven days, scaled against each channel's operating headroom.",
+    basis: "Least-squares slope of 3-hourly readings over seven days, scaled against each channel's operating headroom.",
   };
 }
 
@@ -550,7 +550,6 @@ function healthSummary(s: IotState, scope: Scope | null): AiAnswer {
   const devs = s.devices.filter((d) => inScope(scope, d.id));
   const f = summarise(s, devs);
   const c = alertCounts(s.alerts.filter((a) => inScope(scope, a.deviceId)));
-  const running = s.sims.filter((x) => x.status === "running" && inScope(scope, x.deviceId)).length;
   const h = healthMap(s);
   const attention = devs.filter((d) => h[d.id] !== "healthy").sort((a, b) => HEALTH_ORDER[h[a.id]] - HEALTH_ORDER[h[b.id]]);
   const roots = childrenOf(s.entities, null).length;
@@ -559,7 +558,7 @@ function healthSummary(s: IotState, scope: Scope | null): AiAnswer {
     intent: "health_summary",
     title: scope ? `Health summary · ${scope.label}` : "Fleet health summary",
     summary: [
-      `${plural(f.total, "device")} ${scope ? scope.where : `across ${plural(roots, "country", "countries")}`}: ${f.online} online, ${f.offline} offline${running ? `, ${running} under simulation` : ""}.`,
+      `${plural(f.total, "device")} ${scope ? scope.where : `across ${plural(roots, "country", "countries")}`}: ${f.online} online, ${f.offline} offline.`,
       `${f.healthy} healthy, ${f.warning} warning and ${f.critical} critical. ${plural(c.open, "alert")} ${c.open === 1 ? "is" : "are"} open (${c.critical} critical), ${c.acknowledged} of them acknowledged.`,
       attention.length
         ? `Needs attention first: ${attention
@@ -608,7 +607,7 @@ function financial(s: IotState): AiAnswer {
       { href: "/ai?q=Which%20assets%20look%20healthy%20but%20run%20inefficiently%3F", label: "Find other quiet losses" },
       ...(gen ? [{ href: dev(gen.id), label: "GEN-07 device dashboard" }] : []),
     ],
-    basis: "Sample investigation case INV-2007; the calculation itself lives in the case view.",
+    basis: "Investigation case INV-2007; the calculation itself lives in the case view.",
   };
 }
 
@@ -863,7 +862,7 @@ function fallback(): AiAnswer {
     ],
     highlights: [],
     links: [],
-    basis: "Deterministic analytics engine over the platform's own data.",
+    basis: "Analytics engine over the platform's own data.",
   };
 }
 

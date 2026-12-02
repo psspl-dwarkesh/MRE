@@ -215,7 +215,7 @@ export function CaseView({ invId, variant = "full" }: { invId: string; variant?:
                         <Field label="Actual" value={sel.actual == null ? "—" : `${sel.actual} ${inv.signal.unit}`} />
                         <Field label="Expected" value={sel.expected == null ? "—" : `${sel.expected} ${inv.signal.unit}`} />
                         <Field label="Source" value={sel.sourceRecordId ?? "—"} />
-                        <Field label="Status" value={sel.missing ? "Missing sample" : sel.excludedReason ?? "Eligible"} />
+                        <Field label="Status" value={sel.missing ? "Missing reading" : sel.excludedReason ?? "Eligible"} />
                       </div>
                     </div>
                   )}
@@ -231,7 +231,7 @@ export function CaseView({ invId, variant = "full" }: { invId: string; variant?:
             <div className="panel panel-pad stack-3">
               <h3 className="t-panel">How this was calculated</h3>
               <p className="t-body muted">
-                {energy.eligibleCount} eligible {baseline?.intervalMinutes}-minute intervals. Export-limited and missing samples are
+                {energy.eligibleCount} eligible {baseline?.intervalMinutes}-minute intervals. Export-limited and missing readings are
                 excluded. Energy gap is independent of the tariff.
               </p>
               <div className="row wrap" style={{ gap: 24, rowGap: 12, alignItems: "flex-start" }}>
@@ -421,7 +421,7 @@ function TariffField() {
 
   return (
     <div className="field">
-      <label htmlFor="tariff">Tariff (scenario input)</label>
+      <label htmlFor="tariff">Tariff (€/MWh)</label>
       <div className="row" style={{ gap: 6 }}>
         <input
           id="tariff"

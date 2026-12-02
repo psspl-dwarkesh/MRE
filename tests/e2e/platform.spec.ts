@@ -29,19 +29,14 @@ test("02 register a device and add a hierarchy level", async ({ page }) => {
   await expect(page.getByRole("treeitem", { name: /Karnataka/ })).toBeVisible();
 });
 
-test("03 a temperature simulation raises a critical alert", async ({ page }) => {
-  await page.clock.install();
-  await page.goto("/devices/GBX-112");
-  await expect(page.getByRole("heading", { name: "Gearbox 112" })).toBeVisible();
-  await page.getByRole("radio", { name: /Gradual temperature rise/ }).check();
-  await page.getByRole("button", { name: /Start simulation/ }).click();
-  await expect(page.getByText("Simulation running")).toBeVisible();
-  await page.clock.runFor(150_000);
-  // The toast auto-dismisses; the device's alert history and health keep the result.
-  await expect(page.getByRole("cell", { name: "Gearbox overheating" }).first()).toBeVisible();
+test("03 a device page shows its readings and alert history", async ({ page }) => {
+  await page.goto("/devices/GBX-002");
+  await expect(page.getByRole("heading", { name: "Gearbox 002" })).toBeVisible();
+  // GBX-002's seeded critical alert comes from the "Gearbox overheating" rule.
+  await expect(page.getByText("Gearbox overheating").first()).toBeVisible();
   await expect(page.getByText("Critical").first()).toBeVisible();
-  await page.getByRole("button", { name: /Stop simulation/ }).click();
-  await expect(page.getByRole("button", { name: /Start simulation/ })).toBeVisible();
+  // The portal exposes no simulation controls.
+  await expect(page.getByRole("button", { name: /simulation/i })).toHaveCount(0);
 });
 
 test("04 create a rule", async ({ page }) => {
@@ -69,12 +64,12 @@ test("05 acknowledge and resolve an alert", async ({ page }) => {
   await expect(page.getByText(/Bearing re-greased during test/).first()).toBeVisible();
 });
 
-test("06 stress test reports measured throughput", async ({ page }) => {
+test("06 processing shows the ingestion pipeline and failed records", async ({ page }) => {
   await page.goto("/processing");
-  await page.getByRole("button", { name: /1,000 devices × 20/ }).click();
-  await page.getByRole("button", { name: /^Run .* readings/ }).click();
-  await expect(page.getByRole("cell", { name: "20,000" }).first()).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText(/awaiting server benchmark/).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Processing & performance" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ingestion pipeline" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Failed records" })).toBeVisible();
+  await expect(page.getByText("Ingestion rate").first()).toBeVisible();
 });
 
 test("07 analytics answers a suggested question", async ({ page }) => {

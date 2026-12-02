@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Mark, Wordmark } from "./Brand";
 import { Icon } from "./ui";
 import { useStore } from "@/lib/store/StoreProvider";
@@ -13,7 +13,7 @@ type NavItem = {
   href: string;
   label: string;
   icon: string;
-  badge?: "alerts" | "sims";
+  badge?: "alerts";
   /** Other route prefixes that belong to this section (detail pages reached from it). */
   also?: string[];
 };
@@ -23,7 +23,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
     section: "Monitor",
     items: [
       { href: "/dashboard", label: "Dashboard", icon: "dashboard" },
-      { href: "/devices", label: "Devices", icon: "devices", badge: "sims" },
+      { href: "/devices", label: "Devices", icon: "devices" },
       { href: "/alerts", label: "Alerts", icon: "alerts", badge: "alerts" },
     ],
   },
@@ -51,38 +51,13 @@ const NAV_ITEMS = NAV.flatMap((g) => g.items);
 const underPath = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(prefix + "/");
 const isActive = (pathname: string, n: NavItem) => [n.href, ...(n.also ?? [])].some((p) => underPath(pathname, p));
 
-/* Saved demo state. The IoT engine and the case store each persist to their own key in this browser.
-   Reset demo is offered whenever either key exists, so a snapshot left by an earlier visit (or an
-   earlier seed) can always be cleared, even if nothing was changed during this visit. */
-const SAVED_STATE_KEYS = new Set(["ap-iot-v1", "ap-demo-overlay-v1"]);
-
-function hasSavedDemoState(): boolean {
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key !== null && SAVED_STATE_KEYS.has(key)) return true;
-    }
-  } catch {
-    /* storage blocked: nothing can have been saved */
-  }
-  return false;
-}
-
-// Writes from this tab are picked up on the next render (the shell re-renders on every engine
-// update); the storage event covers resets and edits made in other tabs.
-function subscribeToStorage(onChange: () => void) {
-  window.addEventListener("storage", onChange);
-  return () => window.removeEventListener("storage", onChange);
-}
-
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { state, mounted, resetLocal } = useStore();
-  const { s, engine } = useIot();
-  const savedState = useSyncExternalStore(subscribeToStorage, hasSavedDemoState, () => false);
+  const { state, mounted } = useStore();
+  const { s } = useIot();
 
   // The menu sheet is open only for the route it was opened on, so any navigation closes it:
-  // nav links, browser Back/Forward, toast links and in-page links alike.
+  // nav links, history Back/Forward, toast links and in-page links alike.
   const [menuFor, setMenuFor] = useState<string | null>(null);
   // Drop the key as soon as the route moves on (adjusting state during render, not in an effect).
   // Otherwise returning to that route later, by Forward or an in-page link, would reopen the sheet.
@@ -105,16 +80,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   const current = NAV_ITEMS.find((n) => isActive(pathname, n));
   const touched = (mounted && state.touched) || !!s?.touched;
-  const canReset = touched || savedState;
   const openAlerts = s ? alertCounts(s.alerts).open : 0;
-  const running = s ? s.sims.filter((x) => x.status === "running").length : 0;
-
-  const reset = () => {
-    resetLocal();
-    engine?.reset();
-    // The button disappears with the saved state; keep keyboard focus on the page.
-    document.getElementById("main")?.focus({ preventScroll: true });
-  };
 
   return (
     <div className="shell">
@@ -154,16 +120,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
               Changes saved
             </span>
           )}
-          {canReset && (
-            <button
-              type="button"
-              className="btn btn-sm btn-ghost"
-              onClick={reset}
-              title="Clear your changes and restore the default fleet"
-            >
-              Reset data
-            </button>
-          )}
           <span className="pill" aria-hidden>
             Operations
           </span>
@@ -197,12 +153,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   <span className="nav-count" title="Open alerts (active and acknowledged)">
                     {openAlerts}
                     <span className="visually-hidden"> open</span>
-                  </span>
-                )}
-                {n.badge === "sims" && running > 0 && (
-                  <span className="nav-count" data-tone="live" title="Simulations running">
-                    {running}
-                    <span className="visually-hidden"> simulations running</span>
                   </span>
                 )}
               </Link>

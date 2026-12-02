@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useIotReady } from "@/lib/iot/IotProvider";
 import { MAX_DECIMALS } from "@/lib/iot/engine";
 import type { AttributeDef, Device, DeviceType, Entity, Health } from "@/lib/iot/types";
-import { childrenOf, descendantIds, devicesUnder, entityPath, fmtVal, healthMap, isOpen, relTime, runningSimFor, siteOf, typeOf } from "@/lib/iot/select";
+import { childrenOf, descendantIds, devicesUnder, entityPath, fmtVal, healthMap, isOpen, relTime, siteOf, typeOf } from "@/lib/iot/select";
 import { devicesCsv, downloadCsv, stamp } from "@/lib/iot/export";
 import { PageHeader } from "@/components/PageHeader";
 import { Icon } from "@/components/ui";
@@ -192,7 +192,6 @@ function Registry({ initialLoc }: { initialLoc: string | null }) {
               {rows.map((d) => {
                 const t = typeOf(s, d.typeId);
                 const key = t?.attributes[0];
-                const sim = runningSimFor(s, d.id);
                 return (
                   <tr key={d.id} onClick={() => router.push(`/devices/${encodeURIComponent(d.id)}`)} className={health[d.id] === "critical" ? "row-critical" : health[d.id] === "warning" ? "row-warning" : undefined}>
                     <td>
@@ -204,7 +203,6 @@ function Registry({ initialLoc }: { initialLoc: string | null }) {
                           </Link>
                           <span className="t-meta mono">{d.id}</span>
                         </div>
-                        {sim && <span className="badge badge-action">Simulating</span>}
                       </div>
                     </td>
                     <td>{t?.name ?? d.typeId}</td>
@@ -547,7 +545,6 @@ export function MoveDevicesModal({ devices, from, onClose, onMoved }: { devices:
 /** Confirm, then remove a device from the registry. */
 export function DeleteDeviceModal({ device, onClose, onDeleted }: { device: Device; onClose: () => void; onDeleted: (device: Device) => void }) {
   const { s, engine } = useIotReady();
-  const sim = runningSimFor(s, device.id);
   const openAlerts = s.alerts.filter((a) => a.deviceId === device.id && isOpen(a)).length;
   const type = typeOf(s, device.typeId);
   return (
@@ -576,7 +573,7 @@ export function DeleteDeviceModal({ device, onClose, onDeleted }: { device: Devi
     >
       <div className="stack-3">
         <p className="t-body">
-          The device leaves the registry, the hierarchy and the fleet map{sim ? ", and its running simulation stops" : ""}.{" "}
+          The device leaves the registry, the hierarchy and the fleet map.{" "}
           {openAlerts === 0
             ? "Alerts it raised stay in the alert history."
             : openAlerts === 1
@@ -1167,7 +1164,7 @@ function Types() {
     <div style={{ padding: 16 }} className="stack-4">
       <div className="spread wrap">
         <p className="t-meta" style={{ maxWidth: "70ch" }}>
-          Device types are the master for every device: attributes, units, operating ranges and simulation defaults. Adding a type needs no code change: register devices against it straight away.
+          Device types are the master for every device: attributes, units, operating ranges and expected behaviour. Adding a type needs no code change: register devices against it straight away.
         </p>
         <button className="btn btn-sm btn-primary" onClick={() => open({ name: "", icon: "generic", description: "", attributes: [blankAttr()] })}>
           <Icon name="plus" size={14} /> New device type
@@ -1229,7 +1226,7 @@ function Types() {
         open={!!edit}
         onClose={close}
         title={editingType ? `Edit ${editingType.name}` : "New device type"}
-        subtitle="Attributes define what devices of this type report. Normal value and noise drive the simulator."
+        subtitle="Attributes define what devices of this type report. Normal is the expected operating point; noise is the typical variation around it."
         width={860}
         footer={
           <>

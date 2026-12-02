@@ -363,6 +363,12 @@
   display: grid;
   gap: 0.625rem;
 }
+.scopeCols {
+  margin-top: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 2.5rem;
+  row-gap: 0.875rem;
+}
 .scopeList li {
   display: grid;
   grid-template-columns: 1.375rem 1fr;
@@ -597,6 +603,7 @@
   }
   .screenGrid,
   .scope,
+  .scopeCols,
   .worthFigures {
     grid-template-columns: 1fr;
   }

@@ -108,21 +108,6 @@
   50% { opacity: 0.6; }
 }
 
-.progress {
-  height: 6px;
-  border-radius: 6px;
-  background: var(--canvas);
-  overflow: hidden;
-  min-width: 90px;
-}
-.progress > i {
-  display: block;
-  height: 100%;
-  border-radius: 6px;
-  background: var(--accent-grad);
-  transition: width 0.4s var(--ease);
-}
-
 .checks {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -210,30 +195,12 @@
 .countInput[aria-invalid="true"] { border-color: var(--critical); }
 .countInput[aria-invalid="true"]:focus { outline-color: var(--critical); }
 
-/* Data tables keep ids, durations and rates on one line and scroll inside
-   .table-wrap on narrow screens instead of breaking "ST-4" or "8.80 ms". */
-.runTable th,
-.runTable td { white-space: nowrap; }
 .untimed { font-size: 12px; font-weight: 500; color: var(--muted); }
 
-/* Device links in the run tables: at least 32 px tall so they are comfortable
-   touch targets on phones, and they still fit inside a 40 px compact row. In
-   the running table the link also carries the type name underneath. Only the
-   id is underlined on hover. */
-.deviceLink {
-  display: inline-flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 32px;
-  vertical-align: middle;
-}
-.deviceLink:hover { text-decoration: none; }
-.deviceLink:hover .deviceId { text-decoration: underline; }
 .tableNote { padding: 10px 16px; border-top: 1px solid var(--border); }
 
 /* Touch targets of at least 36 px on phones. */
 @media (max-width: 720px) {
-  .presets > button,
-  button.tapBtn { height: 36px; }
+  .presets > button { height: 36px; }
   .tapSeg :global(.seg) button { height: 32px; }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-// SOW screen 04 — Rule engine: configure, enable and audit threshold rules.
+// Screen 04, rule engine: configure, enable and audit threshold rules.
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -113,7 +113,7 @@ export function RulesScreen() {
 
       <div className="grid-4 reveal" data-d="1">
         <Stat label="Rules enabled" icon="rules" value={`${totals.enabled}/${s.rules.length}`} sub="Disabled rules are kept but not evaluated" />
-        <Stat label="Evaluations" icon="cpu" value={n(totals.evaluated)} sub="Rule checks since seed" />
+        <Stat label="Evaluations" icon="cpu" value={n(totals.evaluated)} sub="Rule checks evaluated" />
         <Stat label="Triggers" icon="bolt" value={n(totals.triggered)} sub="Condition met, incl. repeats" tone={totals.triggered ? "warning" : "neutral"} />
         <Stat label="Open alerts from rules" icon="alerts" value={totals.open} href="/alerts" sub="Active or acknowledged" tone={totals.open ? "critical" : "ok"} />
       </div>
@@ -239,8 +239,8 @@ export function RulesScreen() {
             title="No executions recorded"
             body={
               activeLog
-                ? "This rule hasn't fired yet. Start a simulation scenario on a device to exercise it."
-                : "No rule has fired yet. Start a simulation scenario on a device to exercise the rules."
+                ? "This rule hasn't fired yet. It fires when a reading meets its condition."
+                : "No rule has fired yet. Executions appear here as soon as a reading meets a rule's condition."
             }
           />
         ) : (

@@ -2,13 +2,10 @@
 
 // Screen 06: data processing and performance. Every figure here is measured live.
 
-import Link from "next/link";
 import { useMemo } from "react";
 import { useIotReady } from "@/lib/iot/IotProvider";
 import { percentile } from "@/lib/iot/ingest";
-import { SCENARIOS } from "@/lib/iot/sim";
 import { alertCounts, fmtClock } from "@/lib/iot/select";
-import type { Scenario, Simulation } from "@/lib/iot/types";
 import { PageHeader } from "@/components/PageHeader";
 import { Icon } from "@/components/ui";
 import { EmptyState, Honest, LiveTag, Stat } from "./kit";
@@ -16,14 +13,8 @@ import { BarList, RateBars, Sparkline } from "./charts";
 import css from "./processing.module.css";
 
 const n0 = (v: number) => Math.round(v).toLocaleString("en-GB");
-// Browser timers are coarse (~0.1 ms), so sub-resolution values read as "< 0.1".
+// Timer resolution is coarse (~0.1 ms), so sub-resolution values read as "< 0.1".
 const ms = (v: number) => (v < 0.1 ? "< 0.1" : v < 10 ? v.toFixed(2) : v.toFixed(1));
-
-const mmss = (msLeft: number) => {
-  const s = Math.max(0, Math.round(msLeft / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-};
-const scenarioName = (id: Scenario) => SCENARIOS.find((x) => x.id === id)?.name ?? id;
 
 export function ProcessingScreen() {
   const { s } = useIotReady();
@@ -32,13 +23,13 @@ export function ProcessingScreen() {
   const rate5 = ing.rate.slice(-5).reduce((a, b) => a + b, 0) / 5;
   const peak = Math.max(0, ...ing.rate);
   const sortedLat = useMemo(() => [...ing.latency].sort((a, b) => a - b), [ing.latency]);
-  // No samples means nothing has been measured yet; never show percentile([]) = 0 as "< 0.1 ms".
+  // No measurements means nothing has been timed yet; never show percentile([]) = 0 as "< 0.1 ms".
   const hasLat = sortedLat.length > 0;
   const p50 = percentile(sortedLat, 50);
   const p95 = percentile(sortedLat, 95);
   const total = ing.accepted + ing.failed;
   const failPct = total ? (ing.failed / total) * 100 : 0;
-  const running = s.sims.filter((x) => x.status === "running");
+  const reporting = s.devices.filter((d) => d.connectivity === "online").length;
   const open = alertCounts(s.alerts).open;
   const reasons = Object.entries(ing.failedReasons).sort((a, b) => b[1] - a[1]);
 
@@ -48,8 +39,8 @@ export function ProcessingScreen() {
         eyebrow="06 · Data processing"
         icon="processing"
         title="Processing & performance"
-        subtitle="Ingestion, validation and rule evaluation running live. Start a simulation from any device and watch the pipeline respond."
-        right={<Honest>Measured live · single thread</Honest>}
+        subtitle="Ingestion, validation and rule evaluation, measured continuously."
+        right={<Honest>Measured live</Honest>}
       />
 
       <div className={css.stats}>
@@ -74,7 +65,7 @@ export function ProcessingScreen() {
               "—"
             )
           }
-          sub={hasLat ? `p50 · p95 ${ms(p95)} ms · ${n0(sortedLat.length)} samples` : "No samples yet"}
+          sub={hasLat ? `p50 · p95 ${ms(p95)} ms · ${n0(sortedLat.length)} measurements` : "No measurements yet"}
         />
         <Stat label="Accepted records" icon="check" value={n0(ing.accepted)} sub={`since ${fmtClock(ing.startedAt).slice(-8)}`} tone="ok" />
         <Stat
@@ -84,7 +75,14 @@ export function ProcessingScreen() {
           sub={`${failPct.toFixed(2)} % of ${n0(total)}`}
           tone={ing.failed ? "warning" : "neutral"}
         />
-        <Stat label="Running simulations" icon="play" value={running.length} sub={`${s.devices.length} devices registered`} href="#simulations" />
+        <Stat
+          label="Devices reporting"
+          icon="devices"
+          value={n0(reporting)}
+          sub={`online of ${n0(s.devices.length)} registered`}
+          tone={reporting < s.devices.length ? "warning" : "ok"}
+          href="/devices"
+        />
       </div>
 
       <div className={css.ingestGrid}>
@@ -135,8 +133,8 @@ export function ProcessingScreen() {
             ) : (
               <EmptyState
                 icon="check"
-                title="No failed records yet"
-                body="Start a “Missing data / disconnects” simulation to see dropped heartbeats, null values and malformed payloads rejected here."
+                title="No failed records"
+                body="Readings that are missing, malformed or outside the plausible physical range are rejected here before storage, with the reason."
               />
             )}
             <p className="t-meta" style={{ marginTop: 14 }}>
@@ -145,8 +143,6 @@ export function ProcessingScreen() {
           </div>
         </section>
       </div>
-
-      <SimulationsPanel />
     </div>
   );
 }
@@ -222,142 +218,5 @@ function Pipeline({ accepted, failed, alerts, rate }: { accepted: number; failed
         ))}
       </ol>
     </div>
-  );
-}
-
-/* ---------------- simulations ---------------- */
-
-function SimulationsPanel() {
-  const { s, engine } = useIotReady();
-  const running = s.sims.filter((x) => x.status === "running");
-  const recent = s.sims.filter((x) => x.status !== "running").slice(0, 10);
-
-  const typeName = (deviceId: string) => s.types.find((t) => t.id === s.devices.find((d) => d.id === deviceId)?.typeId)?.name ?? "";
-
-  return (
-    <div id="simulations">
-      <section className="panel" aria-labelledby="sims-h">
-        <div className="panel-head">
-          <div className="col" style={{ gap: 2 }}>
-            <h2 id="sims-h" className="t-panel">
-              Concurrent simulations
-            </h2>
-            <span className="t-meta">
-              {running.length} running · each emits a full reading set per interval
-            </span>
-          </div>
-          <button className={`btn btn-sm ${css.tapBtn}`} onClick={() => engine.stopAllSims()} disabled={!running.length}>
-            <Icon name="stop" size={14} />
-            Stop all
-          </button>
-        </div>
-        {running.length ? (
-          <div className="table-wrap">
-            <table className={`table table-compact table-static ${css.runTable}`}>
-              <thead>
-                <tr>
-                  <th>Simulation</th>
-                  <th>Device</th>
-                  <th>Scenario</th>
-                  <th className="num-cell">Interval</th>
-                  <th style={{ minWidth: 150 }}>Progress</th>
-                  <th className="num-cell">Records</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {running.map((x) => (
-                  <SimRow key={x.id} sim={x} now={s.now} typeName={typeName(x.deviceId)} onStop={() => engine.stopSim(x.id)} />
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <EmptyState icon="play" title="No simulations running" body="Start a simulation from any device page and its readings flow through this pipeline." />
-        )}
-        {recent.length > 0 && (
-          <>
-            <div className="panel-head" style={{ borderTop: "1px solid var(--border)" }}>
-              <span className="kicker">Recent runs</span>
-            </div>
-            <div className="table-wrap">
-              <table className={`table table-compact table-static ${css.runTable}`}>
-                <thead>
-                  <tr>
-                    <th>Simulation</th>
-                    <th>Device</th>
-                    <th>Scenario</th>
-                    <th className="num-cell">Interval</th>
-                    <th className="num-cell">Duration</th>
-                    <th className="num-cell">Records</th>
-                    <th>Status</th>
-                    <th>Ended</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recent.map((x) => (
-                    <tr key={x.id}>
-                      <td className="mono">{x.id}</td>
-                      <td>
-                        <Link href={`/devices/${encodeURIComponent(x.deviceId)}`} className={css.deviceLink}>
-                          <span className={css.deviceId}>{x.deviceId}</span>
-                        </Link>
-                      </td>
-                      <td>{scenarioName(x.scenario)}</td>
-                      <td className="num-cell">{x.intervalSec} s</td>
-                      <td className="num-cell">{x.durationMin} min</td>
-                      <td className="num-cell">{n0(x.records)}</td>
-                      <td>
-                        <span className={`badge ${x.status === "completed" ? "badge-ok" : "badge-neutral"}`}>{x.status === "completed" ? "Completed" : "Stopped"}</span>
-                      </td>
-                      <td className="t-meta">{x.endedAt ? fmtClock(x.endedAt) : "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
-      </section>
-    </div>
-  );
-}
-
-function SimRow({ sim, now, typeName, onStop }: { sim: Simulation; now: number; typeName: string; onStop: () => void }) {
-  const totalMs = sim.endsAt - sim.startedAt;
-  const pct = Math.min(100, Math.max(0, ((now - sim.startedAt) / totalMs) * 100));
-  const tone = SCENARIOS.find((x) => x.id === sim.scenario)?.tone;
-  return (
-    <tr>
-      <td className="mono">{sim.id}</td>
-      <td>
-        {/* The id and its type name form one link, so the whole cell is the target. */}
-        <Link href={`/devices/${encodeURIComponent(sim.deviceId)}`} className={css.deviceLink}>
-          <span className={css.deviceId}>{sim.deviceId}</span>{" "}
-          {typeName && <span className="t-meta">{typeName}</span>}
-        </Link>
-      </td>
-      <td>
-        <span className={`badge ${tone === "critical" ? "badge-critical" : tone === "warning" ? "badge-warning" : "badge-neutral"}`}>{scenarioName(sim.scenario)}</span>
-      </td>
-      <td className="num-cell">{sim.intervalSec} s</td>
-      <td>
-        <div className="col" style={{ gap: 4 }}>
-          <div className={css.progress} role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={`${sim.id} progress`}>
-            <i style={{ width: `${pct}%` }} />
-          </div>
-          <span className="t-meta num">
-            {mmss(sim.endsAt - now)} left of {sim.durationMin} min
-          </span>
-        </div>
-      </td>
-      <td className="num-cell">{n0(sim.records)}</td>
-      <td style={{ textAlign: "right" }}>
-        <button className={`btn btn-sm btn-ghost ${css.tapBtn}`} onClick={onStop} aria-label={`Stop ${sim.id}`}>
-          <Icon name="stop" size={14} />
-          Stop
-        </button>
-      </td>
-    </tr>
   );
 }

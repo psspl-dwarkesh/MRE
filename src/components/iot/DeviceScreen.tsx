@@ -4,11 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useIotReady } from "@/lib/iot/IotProvider";
-import type { AttributeDef, DeviceType, Rule, Scenario } from "@/lib/iot/types";
-import { entityPath, fmtClock, fmtVal, healthMap, isOpen, relTime, runningSimFor, typeOf } from "@/lib/iot/select";
+import type { AttributeDef, Rule } from "@/lib/iot/types";
+import { entityPath, fmtClock, fmtVal, healthMap, isOpen, relTime, typeOf } from "@/lib/iot/select";
 import { RANGES, seriesStats, type Point, type RangeKey, type SeriesStats } from "@/lib/iot/history";
 import { ruleApplies, thresholdLabel } from "@/lib/iot/rules";
-import { DEFAULT_DURATION, DURATIONS, INTERVALS, SCENARIOS, scenarioApplies } from "@/lib/iot/sim";
 import { downloadCsv, stamp, telemetryCsv } from "@/lib/iot/export";
 import { Icon } from "@/components/ui";
 import { AlertStatusBadge, Conn, EmptyState, Field, HealthBadge, IdChip, LiveTag, Modal, Segmented, SeverityBadge, Toggle } from "./kit";
@@ -75,8 +74,8 @@ const LIVE_STEP = 5000;
 /**
  * Stats over the live buffer. Min, max and counts cover every reading; the
  * average is time-weighted (each reading counts until the next one, capped at
- * the heartbeat), so one-second simulated readings do not outweigh the
- * five-second heartbeat before them.
+ * the heartbeat), so a burst of fast readings does not outweigh the
+ * five-second heartbeat before it.
  */
 function liveStats(points: readonly Point[]): SeriesStats {
   const base = seriesStats([...points]);
@@ -97,14 +96,6 @@ function liveStats(points: readonly Point[]): SeriesStats {
 /** "1-min", "10-min", "1-hour": the averaging step of a range view. */
 function stepLabel(step: number): string {
   return step >= 3_600_000 ? `${step / 3_600_000}-hour` : `${step / 60_000}-min`;
-}
-
-/** Scenarios that change at least one channel of this device type, and those that would not. */
-function scenarioFit(type: DeviceType) {
-  const offered: typeof SCENARIOS = [];
-  const excluded: typeof SCENARIOS = [];
-  for (const sc of SCENARIOS) (scenarioApplies(sc.id, type) ? offered : excluded).push(sc);
-  return { offered, excluded };
 }
 
 export function DeviceScreen({ id }: { id: string }) {
@@ -136,12 +127,10 @@ export function DeviceScreen({ id }: { id: string }) {
   const attr = type.attributes.find((a) => a.key === attrKey) ?? type.attributes[0];
   const health = healthMap(s)[device.id];
   const latest = s.latest[device.id];
-  const sim = runningSimFor(s, device.id);
   const path = entityPath(s.entities, device.entityId);
   const rules = s.rules.filter((r) => ruleApplies(r, device, type, r.attr));
   const alerts = s.alerts.filter((a) => a.deviceId === device.id);
   const openAlerts = alerts.filter(isOpen);
-  const pastSims = s.sims.filter((x) => x.deviceId === device.id && x.status !== "running").slice(0, 5);
 
   return (
     <div className="stack-6">
@@ -168,7 +157,6 @@ export function DeviceScreen({ id }: { id: string }) {
           <div className="row wrap" style={{ gap: 10 }}>
             <HealthBadge health={health} />
             <Conn online={device.connectivity === "online"} label={device.connectivity === "online" ? `Online · ${relTime(device.lastSeen, s.now)}` : `Offline · last seen ${relTime(device.lastSeen, s.now)}`} />
-            {sim && <LiveTag label="Simulating" />}
             {device.id === "GEN-07" && (
               <Link href="/investigations/INV-2007" className="btn btn-sm">
                 <Icon name="finding" size={14} /> Open investigation
@@ -188,7 +176,7 @@ export function DeviceScreen({ id }: { id: string }) {
                 </h2>
                 <span className="t-meta">{latest ? `Updated ${new Date(latest.t).toLocaleTimeString("en-GB")}` : "No readings yet"} · select a channel to chart it</span>
               </div>
-              {device.connectivity === "online" ? <LiveTag label={sim ? `${sim.intervalSec} s interval` : "5 s heartbeat"} /> : <span className="badge badge-offline">Last known values</span>}
+              {device.connectivity === "online" ? <LiveTag label="5 s heartbeat" /> : <span className="badge badge-offline">Last known values</span>}
             </div>
             <div className="readings" style={{ padding: 14 }}>
               {type.attributes.map((a) => {
@@ -228,7 +216,7 @@ export function DeviceScreen({ id }: { id: string }) {
             </div>
             {alerts.length === 0 ? (
               <p className="t-meta" style={{ padding: 16 }}>
-                No alerts for this device. Start an anomaly scenario to see the rule engine react.
+                No alerts for this device. Rules are evaluated on every reading.
               </p>
             ) : (
               <div className="table-wrap">
@@ -274,8 +262,6 @@ export function DeviceScreen({ id }: { id: string }) {
         </div>
 
         <div className="stack-4">
-          <SimPanel deviceId={device.id} />
-
           <section className="panel" aria-labelledby="meta-h">
             <div className="panel-head">
               <h2 id="meta-h" className="t-panel">
@@ -336,29 +322,6 @@ export function DeviceScreen({ id }: { id: string }) {
               })}
             </ul>
           </section>
-
-          {pastSims.length > 0 && (
-            <section className="panel" aria-labelledby="ps-h">
-              <div className="panel-head">
-                <h2 id="ps-h" className="t-panel">
-                  Past simulations
-                </h2>
-              </div>
-              <ul style={{ listStyle: "none", margin: 0, padding: "6px 0" }}>
-                {pastSims.map((x) => (
-                  <li key={x.id} className="spread" style={{ padding: "8px 16px" }}>
-                    <span className="col">
-                      <span style={{ fontWeight: 500 }}>{SCENARIOS.find((c) => c.id === x.scenario)?.name}</span>
-                      <span className="t-meta">
-                        {x.id} · {x.intervalSec} s · {x.durationMin} min · {x.records.toLocaleString("en-GB")} records
-                      </span>
-                    </span>
-                    <span className="t-meta">{relTime(x.endedAt ?? x.endsAt, s.now)}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
         </div>
       </div>
       {/* Mounted only while editing, so every opening starts from the saved values and Cancel discards the draft. */}
@@ -380,7 +343,7 @@ function ChartPanel({ deviceId, attr, view, setView, rules }: { deviceId: string
   const now = Math.max(s.now, live.at(-1)?.t ?? s.now);
   const range = view === "live" ? null : RANGES[view];
   // Range views: deterministic history joined to every reading actually ingested
-  // (heartbeats and simulations), averaged per step; min and max stay raw.
+  // (heartbeats and faster reports), averaged per step; min and max stay raw.
   const { points, stats } = range ? engine.rangeSeries(deviceId, attr.key, now - range.span, now, range.step) : { points: [...live], stats: liveStats(live) };
   const limits = limitsFor(rules, attr);
   const exportCsv = () => {
@@ -437,132 +400,11 @@ function ChartPanel({ deviceId, attr, view, setView, rules }: { deviceId: string
           </div>
         ))}
         <div className="panel" style={{ padding: "8px 12px", boxShadow: "none" }}>
-          <div className="t-meta">Samples · missing</div>
+          <div className="t-meta">Readings · missing</div>
           <div className="num" style={{ fontSize: 18, fontWeight: 620 }}>
             {stats.count} <span className="t-meta">· {stats.missing}</span>
           </div>
         </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------------- simulation ---------------- */
-
-function SimPanel({ deviceId }: { deviceId: string }) {
-  const { s, engine } = useIotReady();
-  const sim = runningSimFor(s, deviceId);
-  const [scenario, setScenario] = useState<Scenario>("temp_ramp");
-  const [interval, setIntervalSec] = useState<1 | 3 | 5>(1);
-  const [duration, setDuration] = useState<number>(DEFAULT_DURATION);
-  const device = s.devices.find((d) => d.id === deviceId)!;
-  const type = typeOf(s, device.typeId)!;
-
-  if (sim) {
-    const total = sim.endsAt - sim.startedAt;
-    const done = Math.min(1, (s.now - sim.startedAt) / total);
-    const left = Math.max(0, Math.round((sim.endsAt - s.now) / 1000));
-    const sc = SCENARIOS.find((x) => x.id === sim.scenario)!;
-    return (
-      <section className="panel panel-night" aria-labelledby="sim-h" style={{ overflow: "hidden" }}>
-        <div className="panel-pad stack-3">
-          <div className="spread">
-            <h2 id="sim-h" className="t-panel">
-              Simulation running
-            </h2>
-            <span className="live-tag" style={{ color: "var(--glow)" }}>
-              <i aria-hidden />
-              {sim.id}
-            </span>
-          </div>
-          <div>
-            <div style={{ fontSize: 18, fontWeight: 600 }}>{sc.name}</div>
-            <div className="t-meta">{sc.description}</div>
-          </div>
-          <div>
-            <div style={{ height: 6, borderRadius: 6, background: "rgba(255,255,255,.1)", overflow: "hidden" }}>
-              <div style={{ width: `${done * 100}%`, height: "100%", background: "linear-gradient(90deg,#3fd1b5,#1aa38a)", transition: "width 1s linear" }} />
-            </div>
-            <div className="spread t-meta" style={{ marginTop: 6 }}>
-              <span>
-                {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")} remaining of {sim.durationMin} min
-              </span>
-              <span>every {sim.intervalSec} s</span>
-            </div>
-          </div>
-          <div className="grid-2" style={{ gap: 8 }}>
-            <div>
-              <div className="t-meta">Records generated</div>
-              <div className="num" style={{ fontSize: 22, fontWeight: 640 }}>
-                {sim.records.toLocaleString("en-GB")}
-              </div>
-            </div>
-            <div>
-              <div className="t-meta">Started</div>
-              <div style={{ fontSize: 14, fontWeight: 600 }}>{new Date(sim.startedAt).toLocaleTimeString("en-GB")}</div>
-            </div>
-          </div>
-          <button className="btn" onClick={() => engine.stopSim(sim.id)} style={{ background: "rgba(255,255,255,.08)", color: "#fff", borderColor: "rgba(255,255,255,.18)" }}>
-            <Icon name="stop" size={14} /> Stop simulation
-          </button>
-        </div>
-      </section>
-    );
-  }
-
-  // Only offer scenarios that move at least one of this type's channels.
-  const { offered, excluded } = scenarioFit(type);
-  const selected = offered.some((o) => o.id === scenario) ? scenario : (offered.find((o) => o.id !== "normal") ?? offered[0]).id;
-
-  return (
-    <section className="panel" aria-labelledby="sim-h">
-      <div className="panel-head">
-        <h2 id="sim-h" className="t-panel">
-          Simulate telemetry
-        </h2>
-        <span className="t-meta">No hardware needed</span>
-      </div>
-      <div className="panel-pad stack-3">
-        <div role="radiogroup" aria-label="Scenario" className="stack-2">
-          {offered.map((sc) => (
-            <label
-              key={sc.id}
-              className="row"
-              style={{
-                gap: 10,
-                padding: "8px 10px",
-                border: `1px solid ${selected === sc.id ? "var(--action)" : "var(--border)"}`,
-                background: selected === sc.id ? "var(--action-soft)" : undefined,
-                borderRadius: 8,
-                cursor: "pointer",
-                alignItems: "flex-start",
-              }}
-            >
-              <input type="radio" name="scenario" checked={selected === sc.id} onChange={() => setScenario(sc.id)} style={{ marginTop: 3 }} />
-              <span className="col">
-                <span style={{ fontWeight: 600, fontSize: 13.5 }}>{sc.name}</span>
-                <span className="t-meta">{sc.description}</span>
-              </span>
-            </label>
-          ))}
-        </div>
-        {excluded.length > 0 && (
-          <p className="hint">
-            Not offered for {type.name} devices: {excluded.map((sc) => sc.name).join(", ")}. {excluded.length === 1 ? "It changes" : "They change"} only channels this device type does not report.
-          </p>
-        )}
-        <div className="spread wrap" style={{ gap: 8 }}>
-          <span className="t-meta">Interval</span>
-          <Segmented small label="Interval" value={interval} onChange={setIntervalSec} options={INTERVALS.map((i) => ({ id: i, label: `${i} s` }))} />
-        </div>
-        <div className="spread wrap" style={{ gap: 8 }}>
-          <span className="t-meta">Duration</span>
-          <Segmented small label="Duration" value={duration} onChange={setDuration} options={DURATIONS.map((d) => ({ id: d, label: `${d} min` }))} />
-        </div>
-        <button className="btn btn-primary" onClick={() => engine.startSim({ deviceId, intervalSec: interval, durationMin: duration, scenario: selected })}>
-          <Icon name="play" size={14} /> Start simulation
-        </button>
-        <p className="hint">Readings flow through validation and the rule engine exactly like live data. Default 10 minutes, up to 30.</p>
       </div>
     </section>
   );

@@ -628,8 +628,7 @@ a.stat { color: inherit; }
 .map-marker[data-h="warning"] { background: #d08a1e; }
 .map-marker[data-h="critical"] { background: var(--critical); }
 .map-marker[data-h="offline"] { background: var(--offline); }
-.map-marker[data-h="critical"]::after,
-.map-marker[data-sim="true"]::after {
+.map-marker[data-h="critical"]::after {
   content: "";
   position: absolute;
   inset: -0.4375rem;
@@ -638,7 +637,6 @@ a.stat { color: inherit; }
   animation: ping 1.8s var(--ease-out) infinite;
 }
 .map-marker[data-h="critical"] { color: var(--critical); }
-.map-marker[data-sim="true"] { color: var(--glow); }
 .map-site-label {
   font-size: 0.6875rem;
   font-weight: 600;

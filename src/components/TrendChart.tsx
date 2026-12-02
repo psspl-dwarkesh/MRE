@@ -125,8 +125,8 @@ export function TrendChart({ series, unit, label, actualLabel = "Actual", expect
   const summary = `${label} over ${n} intervals. ${series.filter((p) => p.excludedReason).length} excluded, ${series.filter((p) => p.missing).length} missing.`;
 
   const pointLabel = (p: SeriesPoint) => {
-    const value = p.actual == null ? "no valid sample" : `${actualLabel} ${p.actual} ${unit}`;
-    const state = p.missing ? ", missing sample" : p.excludedReason ? `, ${p.excludedReason}` : "";
+    const value = p.actual == null ? "no valid reading" : `${actualLabel} ${p.actual} ${unit}`;
+    const state = p.missing ? ", missing reading" : p.excludedReason ? `, ${p.excludedReason}` : "";
     return `${fmtDateTime(p.t)}: ${value}${state}`;
   };
 
@@ -329,7 +329,7 @@ export function TrendChart({ series, unit, label, actualLabel = "Actual", expect
         <span><i className="swatch" /> {actualLabel}</span>
         <span><i className="swatch swatch-expected" /> {expectedLabel}</span>
         {series.some((p) => p.excludedReason) && <span><i className="swatch swatch-curtail" /> Export limit (excluded)</span>}
-        {series.some((p) => p.missing) && <span style={{ color: "var(--muted)" }}>⋮ Missing sample (gap)</span>}
+        {series.some((p) => p.missing) && <span style={{ color: "var(--muted)" }}>⋮ Missing reading (gap)</span>}
       </div>
 
       {/* Accessible data table */}

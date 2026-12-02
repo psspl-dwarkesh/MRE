@@ -78,7 +78,7 @@ export function buildCaseCsv(state: DemoState, invId: string): string {
   lines.push(row(["rate_eur_per_mwh", energy?.ratePerMwh ?? ""]));
   lines.push(row(["gross_exposure_eur", energy?.exposureEur ?? ""]));
   lines.push(row(["baseline_revision", baseline?.revision ?? ""]));
-  lines.push(row(["generated_from", "deterministic Evidence summary"]));
+  lines.push(row(["generated_from", "Evidence summary"]));
 
   return lines.join("\r\n") + "\r\n";
 }
